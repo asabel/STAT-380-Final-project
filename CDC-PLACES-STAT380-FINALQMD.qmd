@@ -84,6 +84,10 @@ name_map <- c(setNames(metric_meta$label, metric_meta$measureid), prev_idx = "Pr
 
 # Introduction and Research Questions
 
+Healthcare usage widely varies across Pennsylvania counties whether it is the outcomes themselves, preventive healthcare utilization or accessibility. It is essential to understand the barriers and healthcare risks some communities may experience, which can be navigated from the geographic disparities. The data that this report uses is the CDC Places which examines the health indicators at the census tract level while explaining the geographic disparities at the county level. In order to fully interpret the geographic health trends, our primary objective is the look further into how the health behaviors, preventive healthcare utilization, along with the socioeconomic conditions to determine their associations with the different outcomes. The following report applies an extensive EDA that looks into applying regression modelling techniques along with forecasting techniques in order to identify the essential information that gives us meaningful insights that help explain the disparities among the communities. The findings may help identify which counties need more investigation and help from public health organizations. The data is primarily served as observational, and should be represented as associations among the output rather than be interpreted as causal effects.
+
+## Background and Motivation
+
 ```{=html}
 <!-- IMPROVEMENT NOTES | WRITING REQUIRED
 Explain why geographic differences in prevention and health matter. Use census tracts as the analytical unit and counties for summaries. Do not claim individual-level or causal effects.
@@ -100,7 +104,6 @@ Introduce CDC PLACES small-area estimates and why behavior, prevention, access a
 -->
 ```
 
-<!-- Introduce CDC PLACES and explain how health behaviors, preventive care, and healthcare access may relate to geographic differences in health outcomes. -->
 
 ## Research Questions
 
