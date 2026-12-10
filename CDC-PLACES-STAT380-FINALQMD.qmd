@@ -16,6 +16,10 @@ execute:
 ---
 
 
+<!-- SETUP | KEEP / VERIFY
+Keep existing seed and libraries. Document R/package versions; verify API and shapefile downloads, and cache a fixed raw snapshot. Add package dependencies only as used. During development show warnings to catch problems; suppress them in final report only after checking. This annotated file is a development plan, not a completed analysis.
+-->
+
 ```{r}
 #| label: setup
 #| include: false
@@ -81,13 +85,25 @@ name_map <- c(setNames(metric_meta$label, metric_meta$measureid), prev_idx = "Pr
 
 # Introduction and Research Questions
 
+<!-- IMPROVEMENT NOTES | WRITING REQUIRED
+Explain why geographic differences in prevention and health matter. Use census tracts as the analytical unit and counties for summaries. Do not claim individual-level or causal effects.
+-->
+
 <!-- Introduce the public health problem, explain why county-level disparities in Pennsylvania matter, and establish the motivation and objectives of the analysis. -->
 
 ## Background and Motivation
 
+<!-- IMPROVEMENT NOTES | WRITING REQUIRED
+Introduce CDC PLACES small-area estimates and why behavior, prevention, access and social needs may be associated with health. Cite CDC documentation and motivate practical use without claiming program evaluation.
+-->
+
 <!-- Introduce CDC PLACES and explain how health behaviors, preventive care, and healthcare access may relate to geographic differences in health outcomes. -->
 
 ## Research Questions
+
+<!-- IMPROVEMENT NOTES | KEEP / REFINE
+Keep the three revised questions. RQ1 is inference about associations; RQ2 is prediction of depression and diabetes prevalence in held-out counties; RQ3 is descriptive disparities plus model-based screening for unexpectedly low utilization. Say social needs rather than income/employment unless those variables are actually added.
+-->
 
 <!-- State the three research questions and distinguish the descriptive, inferential, and predictive objectives. Explain why each question is meaningful. -->
 
@@ -97,11 +113,19 @@ name_map <- c(setNames(metric_meta$label, metric_meta$measureid), prev_idx = "Pr
 
 # Data Description and Wrangling
 
+<!-- IMPROVEMENT NOTES | MOSTLY IMPLEMENTED
+Retain acquisition and reshaping. Add missingness, geographic and value validation, confidence intervals and a final analysis-ready data summary. Keep one consistent data source and unit throughout.
+-->
+
 <!-- Describe the data source, unit of observation, variables, cleaning decisions, and limitations of the measurements. Make the analysis reproducible. -->
 
 ## Data Source and Study Population
 
-<!-- Describe the CDC PLACES 2025 release, filter to Pennsylvania, identify census tracts as the primary observations, verify county coverage, identify the underlying survey years and eligible populations, and define the geographic scope. -->
+<!-- IMPROVEMENT NOTES | MINOR CORRECTION
+Use CDC PLACES Census Tract Data, 2024 release (ai6z-tcin), not 2025. Source: https://data.cdc.gov/d/ai6z-tcin . Underlying BRFSS years are 2021 and 2022. Report actual tract count, county count, coverage, release, survey years and data retrieval date. Explain model-based crude prevalence; no observed mortality counts. Check cache completeness for all requested measures, not just 20 distinct measures; save a fixed raw snapshot for reproducibility.
+-->
+
+<!-- Describe the CDC PLACES 2024 release, filter to Pennsylvania, identify census tracts as the primary observations, verify county coverage, identify the underlying survey years and eligible populations, and define the geographic scope. -->
 
 
 ```{r}
@@ -177,11 +201,19 @@ print(cdc_tbl |> count(measureid, year) |>
 
 ## Variable Selection and Definitions
 
+<!-- IMPROVEMENT NOTES | PARTIAL
+Keep metric_meta. Add a readable table of selected measures, response/predictor roles, units, eligible populations, survey years, missingness and availability. Check that DEPRESSION, DIABETES and the RQ2 predictor groups exist and have enough nonmissing values. Do not describe poverty or unemployment as measured unless verified; use available food/housing insecurity or transportation barriers as social-needs proxies. Distinguish OBESITY (health outcome in dictionary) from behaviors.
+-->
+
 <!-- Provide a variable summary table grouped by health outcomes, health behaviors, preventive care, healthcare access, and socioeconomic conditions. Confirm actual availability and missingness before selecting predictors. -->
 
 <!-- The indicator dictionary is defined in the hidden indicator-dictionary chunk. Confirm actual availability before describing measures. -->
 
 ## Data Cleaning and Transformation
+
+<!-- IMPROVEMENT NOTES | MOSTLY IMPLEMENTED; ADD CHECKS
+Keep pivot_tracts(), geographic joins and audit_log. Validate unique tract IDs, PA FIPS, county-to-tract FIPS consistency, 0–100 prevalence, positive finite population and 67-county coverage; report unmatched shapes and missing values by indicator. Check duplicate keys and measure years; retain source footnotes. Preserve lower/upper CI fields from cdc_tbl before or alongside pivoting; calculate CI width, approximate SE = width/(2*1.96) and outcome-specific inverse-variance weights only for valid intervals. Distinguish adult population from all-age fallback and flag inconsistent population values. Do not drop all incomplete tracts globally. Export cleaned data and variable availability. Treat prev_idx as optional secondary analysis, with complete-case rules and scaling documented.
+-->
 
 <!-- Check duplicates, missing values, variable types and units. The existing code selects crude prevalence and extracts population information. TODO: verify eligibility-specific denominators and extract confidence intervals if available; use age-adjusted estimates only where supported. Document any exclusions. -->
 
@@ -263,13 +295,25 @@ county_lookup <- tract_grid |> distinct(county_id, county_label)
 
 ## Measurement, Population Size, and Precision
 
+<!-- IMPROVEMENT NOTES | ADD ANALYSIS AND EXPLANATION
+Explain crude prevalence, denominators/eligible groups, estimated prevalence versus incidence or deaths/exposure, and shared model inputs. Adult population is a proxy weight, not a measure-specific survey denominator. CI-derived precision weights are approximate and do not address predictor uncertainty or all dependence. Do not fabricate counts or add Poisson offsets to prevalence. Tract age-adjusted values are not supplied by this source; discuss age confounding.
+-->
+
 <!-- Explain model-based prevalence estimates, differences in eligible populations, and the distinction between prevalence and mortality. Describe population weights and approximate inverse-variance weights derived from confidence intervals; do not treat estimated prevalence as observed event counts. -->
 
 # Exploratory Data Analysis
 
+<!-- IMPROVEMENT NOTES | PARTIAL; EXPAND
+Use a focused set of distributions, maps, correlations and precision plots that lead into the three questions. Keep exploratory and confirmatory interpretations separate.
+-->
+
 <!-- Explore distributions, geographic variation, relationships between variables, and estimate reliability. Connect each finding to the subsequent research questions. -->
 
 ## Distribution of Health Indicators
+
+<!-- IMPROVEMENT NOTES | ADD CODE
+Create a summary table (n, missing, mean, SD, median, IQR, min, max) for SLEEP, ACCESS2, CHECKUP, DENTAL, DEPRESSION, DIABETES and selected predictors. Add faceted histograms or boxplots; compare skew, variability and unusual tracts. Report whether summaries are tract-weighted or population-weighted.
+-->
 
 <!-- Use descriptive statistics, histograms, and boxplots to examine selected indicators, variability, skewness, and potential outliers. -->
 
@@ -277,11 +321,19 @@ county_lookup <- tract_grid |> distinct(county_id, county_label)
 
 ## Geographic Patterns Across Pennsylvania
 
+<!-- IMPROVEMENT NOTES | ADD CODE
+Use tract_poly and county_poly already loaded. Map SLEEP, CHECKUP or DENTAL, ACCESS2, DEPRESSION and DIABETES in a compact faceted figure. Show missing tracts distinctly and verify join coverage. County summaries from weighted tracts are approximations, not official county estimates. Do not infer urban/rural status without a verified classification.
+-->
+
 <!-- Use county choropleth maps or county-level plots to visualize insufficient sleep, depression, diabetes, insurance coverage, and selected preventive services. Discuss notable geographic patterns without implying causation. -->
 
 <!-- TODO: Add maps of individual indicators. Existing tract service map is in RQ3; optional composite county map is in supplementary results. -->
 
 ## Relationships Between Health Indicators
+
+<!-- IMPROVEMENT NOTES | PARTIAL
+Keep sleep correlation matrix, quartiles and faceted scatterplots. Add a heatmap covering selected outcomes, behavior, prevention and access/social-needs predictors; add focused plots of SLEEP versus depression, inactivity versus diabetes, and insurance versus checkups. Include sample sizes for pairwise correlations; compare Pearson or Spearman where warranted. Label the current scatterplot as unweighted; use it to motivate adjustment rather than claim significance.
+-->
 
 <!-- Use a correlation heatmap and targeted scatterplots to investigate associations between behaviors, preventive care, access, socioeconomic conditions, and outcomes. Identify potential confounders and correlated predictors. -->
 
@@ -336,21 +388,41 @@ print(fig_q1_scatter)
 
 ## Population Size and Reliability of Estimates
 
+<!-- IMPROVEMENT NOTES | ADD CODE
+After retaining confidence intervals, plot log population versus CI width for several selected measures, and summarize width by population quartile. Compare coverage and precision, not just point estimates. Explain that larger populations do not guarantee higher precision.
+-->
+
 <!-- Plot population size against confidence interval width for selected outcomes. Assess whether estimates for smaller counties are less precise and motivate weighted sensitivity analyses. -->
 
 ## Summary of Exploratory Findings
+
+<!-- IMPROVEMENT NOTES | WRITING REQUIRED
+Summarize 3–4 actual findings that motivate predictors, geographic grouping, weighting and diagnostic checks. Discuss unexpected patterns rather than repeat every figure.
+-->
 
 <!-- Summarize the most meaningful patterns and explain how they inform predictor selection, model specifications, and subsequent analyses. -->
 
 # Research Question 1: Insufficient Sleep and Preventive Healthcare
 
+<!-- IMPROVEMENT NOTES | LARGELY IMPLEMENTED
+Retain existing models and plots. Primary goal is association, not causal estimation. Prioritize routine checkups and dental visits; use other outcomes and the preventive index as secondary analyses. Add comparable samples, diagnostics, raw-unit CIs and precision sensitivity.
+-->
+
 <!-- Investigate whether tract-level insufficient sleep is associated with preventive healthcare utilization before and after accounting for measured access and socioeconomic factors. -->
 
 ## Response and Predictor Selection
 
+<!-- IMPROVEMENT NOTES | KEEP / REFINE
+Define SLEEP as estimated percentage with less than 7 hours sleep; responses are service-specific prevalence. ACCESS2 and available social needs are adjustments. Health behaviors in M4 may be mediators or confounders; present M4 as secondary adjustment. Document eligibility and rationale. Do not claim that poverty or unemployment were controlled if absent.
+-->
+
 <!-- The script models each available preventive service plus a mean standardized preventive-use index. Insufficient sleep is the primary predictor; controls include insurance, available social needs and health behaviors. -->
 
 ## Regression Models
+
+<!-- IMPROVEMENT NOTES | KEEP / IMPROVE
+Keep M1–M4 and county-clustered inference. Compare models within each outcome using a common complete-case sample for all relevant covariates so changes are not driven by sample composition; report sample sizes and county counts. M2–M4 fixed effects estimate within-county associations, unlike M1. Optionally fit centered SLEEP × ACCESS2 with an interaction plot if substantively justified.
+-->
 
 <!-- The script fits four specifications: unadjusted, county fixed effects, insurance/social needs, and additional behavioral controls. A sleep-by-insurance interaction is not currently implemented. -->
 
@@ -427,6 +499,10 @@ write_csv(q1_out, "tables/q1_sleep_models.csv")
 
 ## Statistical Inference and Model Comparison
 
+<!-- IMPROVEMENT NOTES | PARTIAL
+Retain Holm adjustment and coefficient forest plot. Export raw SLEEP coefficient and raw 95% CI as well as standardized effects. Interpret 5 percentage-point increase in short sleep in outcome percentage points; prev_idx uses index units, not percentage points. Report cluster-robust CIs and p-values with appropriate cluster degrees of freedom; use cluster-robust Wald tests rather than conventional nested F-tests if comparing covariate blocks. Compare adjusted fit only on the same data. Label exploratory multiple comparisons.
+-->
+
 <!-- Report effect sizes in percentage points, confidence intervals, hypothesis tests, adjusted R-squared, and appropriate nested F-tests. Compare the sleep coefficient across models and distinguish adjustment from evidence of causality. -->
 
 
@@ -456,6 +532,10 @@ print(fig_q1_forest)
 
 ## Model Diagnostics
 
+<!-- IMPROVEMENT NOTES | PARTIAL
+Keep Moran I as a spatial diagnostic, not a full correction. Store fitted models; add residual vs fitted, Q-Q, leverage/Cook distance and VIF for substantive covariates (handle county factor appropriately). Check nonlinear SLEEP relationships and predictions outside 0–100; assess influence of whole counties. Discuss residual spatial dependence beyond county clustering. Move extended plots to appendix.
+-->
+
 <!-- Assess linearity, residual variance, residual normality, multicollinearity, influential counties, and possible spatial patterns in residuals. Document any remedial decisions. -->
 
 
@@ -478,19 +558,35 @@ write_csv(moran_tbl, "tables/q1_moran_residuals.csv")
 
 ## Weighted Sensitivity Analysis
 
+<!-- IMPROVEMENT NOTES | PARTIAL
+Keep population-weighted, unweighted and smallest-decile exclusion analyses. Add outcome-specific approximate inverse-variance weighted models using valid CI weights; compare on the same eligible sample and report exclusions and extreme weights. Show one table/plot of sleep estimates and CIs across approaches. Adult-population weighting and precision weighting answer different questions; neither is an exact survey weight.
+-->
+
 <!-- Compare unweighted regression with relevant population-weighted and approximate inverse-variance weighted regression where feasible. Explain the different targets of weighting and whether the estimated association remains robust. -->
 
 <!-- Implemented above in sleep-model-weighted-sensitivity: q1_out contains three weighting/sample specifications. TODO: Present comparisons and discuss limitations; no inverse-variance weighting is implemented. -->
 
 ## RQ1 Findings
 
+<!-- IMPROVEMENT NOTES | WRITING REQUIRED
+State direction, effect size, uncertainty, whether adjustment attenuates the association, whether results agree across services/weights, and whether spatial dependence changes interpretation. Do not claim short sleep causes lower preventive care.
+-->
+
 <!-- Answer the research question directly, explaining the direction, magnitude, uncertainty, and robustness of the sleep association and how it changes after adjustment. -->
 
 # Research Question 2: Explaining and Predicting Adverse Health Outcomes
 
+<!-- IMPROVEMENT NOTES | CRITICAL; NEW CODE REQUIRED
+Replace original primary county ranking with separate depression and diabetes models. Use tract-level predictions with counties held out. Retain outcome-specific summaries for RQ3. This section is not implemented in the current script.
+-->
+
 <!-- TODO: Develop competing models for depression and diabetes prevalence. Choose and justify a tract-level or county-level prediction target. No such models are currently implemented. -->
 
 ## Health Outcomes and Predictor Groups
+
+<!-- IMPROVEMENT NOTES | ADD CODE
+Responses: DEPRESSION, DIABETES. Behavioral group: SLEEP, CSMOKING, LPA, BINGE if available. Prevention: CHECKUP, DENTAL and other justified measures. Access/social needs: ACCESS2, available FOODINSECU, HOUSINSECU, LACKTRPT. Avoid target-derived scores, outcome proxies with circular definitions, and county IDs as predictors when predicting new counties. Report missingness and complete-case or training-fold imputation strategy.
+-->
 
 <!-- Define depression and diabetes prevalence as separate responses. Select a parsimonious set of available behavioral, preventive care, healthcare-access, and socioeconomic predictors. Justify inclusion and avoid leakage or outcome-derived predictors. -->
 
@@ -498,29 +594,57 @@ write_csv(moran_tbl, "tables/q1_moran_residuals.csv")
 
 ## Model Development
 
+<!-- IMPROVEMENT NOTES | ADD CODE
+For each response fit training mean baseline, behaviors only, prevention only, access/social needs only, combined parsimonious linear model. Optional ridge if justified; not required. Use common assessment observations across models; handle scaling and any imputation inside training folds. No held-out county fixed effects. Interpret bounded predictions and consider alternative response link only if diagnostics warrant it.
+-->
+
 <!-- Compare a training-mean baseline, behavior-only model, prevention-only model, access/socioeconomic model, and a combined model. Consider ridge regression as an optional extension if justified by multicollinearity or predictive performance. -->
 
 ## Cross-Validation and Model Evaluation
+
+<!-- IMPROVEMENT NOTES | ADD CODE
+Assign whole counties to five folds with a fixed seed; optionally repeat. Use identical folds for all candidates and training-fold mean baseline. Predict assessment tracts only, save predictions, report RMSE/MAE in percentage points and optionally out-of-fold R2 relative to baseline; give tract-equal and/or population-weighted evaluation explicitly. Tune ridge only in inner training resampling. Show a model comparison table and observed vs predicted plot by outcome. Distinguish generalization to held-out counties from temporal forecasting.
+-->
 
 <!-- For tract-level predictions, group folds by county if predicting new counties; for county-level models, consider repeated five-fold or spatially grouped validation. Use identical splits for competing models. Perform preprocessing and any tuning within training folds; use nested resampling if tuning ridge. Compare out-of-fold RMSE and MAE against the training-mean baseline. -->
 
 ## Predictor and Predictor-Group Contributions
 
+<!-- IMPROVEMENT NOTES | ADD CODE
+Use standardized coefficients from selected linear models and a drop-one-group comparison with identical folds. Compute delta RMSE = RMSE without group minus full-model RMSE. Positive values indicate added predictive information; correlated groups need not have unique contributions. Compare depression versus diabetes; avoid causal claims.
+-->
+
 <!-- Examine interpretable regression coefficients and changes in cross-validated error when predictor groups are added or removed. Compare findings across depression and diabetes without interpreting predictive importance as causal influence. -->
 
 ## Model Diagnostics and Sensitivity Analysis
 
-<!-- Check assumptions for selected regression models. Compare relevant population or precision weights, crude versus age-adjusted outcomes where available, and sensitivity to influential counties. Consider spatially grouped validation if feasible. -->
+<!-- IMPROVEMENT NOTES | ADD CODE
+Refit selected descriptive models to full analysis sample for diagnostic plots; examine residuals, VIF, out-of-range predictions and spatial dependence. Compare population/precision weighting and influential-county sensitivity if feasible. Do not attempt age-adjusted tract analysis with this source. Report variation across folds or repetitions, not overly precise independent-fold confidence intervals.
+-->
+
+<!-- Check assumptions for selected regression models. Compare relevant population or precision weights and sensitivity to influential counties. Age-adjusted tract estimates are not provided in this source. Consider spatially grouped validation if feasible. -->
 
 ## RQ2 Findings
+
+<!-- IMPROVEMENT NOTES | WRITING REQUIRED AFTER MODELING
+Identify best out-of-fold models, improvement over baseline, group contributions, outcome differences and uncertainty. If combined models fail to improve prediction, report that rather than assuming complexity helps. Explain PLACES shared inputs may inflate associations.
+-->
 
 <!-- Identify which models and predictor groups are most informative, whether additional complexity improves prediction, and whether the findings differ by health outcome. Report predictive limitations and uncertainty. -->
 
 # Research Question 3: Geographic Disparities in Preventive Healthcare
 
+<!-- IMPROVEMENT NOTES | LARGELY IMPLEMENTED; REFINE
+Keep existing service comparisons, weighted percentile gaps, insurance gaps, and maps. Use outcome-specific comparisons instead of a single composite priority rank. Add out-of-fold residual screening.
+-->
+
 <!-- Identify which preventive services exhibit substantial geographic variation and which counties warrant further investigation, without creating an arbitrary overall county health score. -->
 
 ## Preventive Service Comparisons
+
+<!-- IMPROVEMENT NOTES | KEEP / REFINE
+Retain svc_tall and insurance quartiles. Document service eligibility and n of tracts. Label quartiles as equal-tract groups and group means as population-weighted. Compare services only with compatible interpretation; adult population is a proxy, particularly for cancer screening.
+-->
 
 <!-- Compare available preventive services such as routine checkups, dental visits, and cancer screenings. Document measure-specific eligibility and differences in definitions before comparing rates. -->
 
@@ -542,6 +666,10 @@ wt_quant <- function(vec_x, vec_w, q_probs) {
 ```
 
 ## Disparity Metrics and Ranking Sensitivity
+
+<!-- IMPROVEMENT NOTES | PARTIAL
+Retain existing weighted P90–P10, CV, shortfall and insurance gaps. Add tract range, IQR and SD; calculate the same metrics using weighted and unweighted tract distributions and separately compare county-level range/P90–P10 if answering county disparities. Present rankings side by side rather than average rank as primary. Guard zero denominators and missing insurance quartiles in bootstrap. County bootstrap measures sensitivity to resampling geographic clusters, not CDC estimation uncertainty. Use P90–P10 as primary robust geographic gap; insurance gap is a separate access contrast.
+-->
 
 <!-- Compare maximum-minus-minimum range, 90th-minus-10th percentile gap, interquartile range, and standard deviation. Examine whether service rankings are robust to metric selection and relevant population weighting. -->
 
@@ -646,6 +774,10 @@ print(fig_q3_panel)
 
 ## Outcome-Specific County Comparisons
 
+<!-- IMPROVEMENT NOTES | PARTIAL
+Keep cnty_span but retain underlying county-by-service summary before taking extrema. Show low-utilization counties for individual services, number of tracts and population coverage; optionally flag recurring low values across services without a composite score. Make clear estimates aggregate tract rates with proxy weights. Change map selection from composite mean_rank to the prespecified P90–P10 metric and label geography and eligible population correctly.
+-->
+
 <!-- Identify counties with low utilization for individual services, examine confidence intervals and recurring patterns, and avoid treating uncertain rankings as definitive. -->
 
 
@@ -667,47 +799,91 @@ print(fig_q3_map)
 
 ## Observed Versus Predicted Utilization
 
-<!-- Use out-of-fold predictions from the RQ1 model for routine checkups (and other services only if separately modeled). Calculate observed-minus-predicted residuals and flag counties with unusually low utilization for further investigation. -->
+<!-- IMPROVEMENT NOTES | ADD CODE
+Fit a separate checkup utilization model using SLEEP, ACCESS2 and available social needs with county-grouped folds. Do not reuse county-fixed-effect fits for held-out counties. Save out-of-fold predictions, calculate observed minus predicted in percentage points, then summarize residuals within counties using documented proxy weights and report sample coverage. Flag counties with low observed rates and negative residuals for investigation, not definitive unmet need or poor performance. Optional map or observed vs predicted plot.
+-->
+
+<!-- Fit a separate county-grouped out-of-fold model for routine checkups without county fixed effects (and other services only if separately modeled). Calculate observed-minus-predicted residuals and flag counties with unusually low utilization for further investigation. -->
 
 ## RQ3 Findings and Public Health Priorities
+
+<!-- IMPROVEMENT NOTES | WRITING REQUIRED
+State which service ranks highest under primary and alternative measures, whether the ordering is robust, which counties have low observed and lower-than-expected utilization, and what further investigation or outreach is warranted. Distinguish within-county tract variation from between-county variation.
+-->
 
 <!-- Summarize the services with the largest robust disparities and counties with low or lower-than-predicted utilization. Explain how these descriptive findings could guide further investigation and outreach. -->
 
 # Discussion and Limitations
 
+<!-- IMPROVEMENT NOTES | WRITING REQUIRED
+Integrate results across questions: associations with preventive care, prediction of outcomes, and disparities. Distinguish descriptive, inferential and predictive findings.
+-->
+
 <!-- Integrate the three research questions into one coherent narrative. Distinguish descriptive findings, statistical associations, and predictive performance. -->
 
 ## Summary and Practical Implications
+
+<!-- IMPROVEMENT NOTES | WRITING REQUIRED
+Tie specific observed findings to possible outreach or further investigation of barriers. Do not recommend interventions as proven effective based on PLACES cross-sectional estimates.
+-->
 
 <!-- Explain how behavioral factors, preventive care, and healthcare access relate to the observed geographic disparities. Discuss potential uses for public health planning and resource allocation. -->
 
 ## Limitations
 
+<!-- IMPROVEMENT NOTES | WRITING REQUIRED
+Discuss model-based estimates and shared inputs, ecological fallacy, age/demographic confounding, cross-sectional years and noncausality, missing social/economic predictors, eligibility-specific denominators, proxy weights, spatial dependence, and imperfect prediction validation. Explain that bootstrap intervals do not fully propagate CDC measurement uncertainty.
+-->
+
 <!-- Address model-based estimates, shared estimation inputs, ecological fallacy, cross-sectional design, measurement and eligibility differences, missing predictors, limited independent geographic units, spatial dependence, and limitations of weighting and prediction. Avoid causal claims. -->
 
 ## Future Research
+
+<!-- IMPROVEMENT NOTES | WRITING REQUIRED
+Defer urban-rural and neighboring-state comparisons unless approved and feasible. Consider individual-level data, verified demographics, official county estimates or spatial methods. Instructor approval is required for new data combination/collection proposals.
+-->
 
 <!-- Discuss useful extensions such as urban-rural classifications, neighboring-state comparisons, individual-level data, and spatial modeling. Note that new data collection or dataset combinations may require instructor approval. -->
 
 # Conclusion
 
+<!-- IMPROVEMENT NOTES | WRITING REQUIRED
+Answer each question in 1–2 sentences with actual magnitudes or predictive errors and uncertainty; emphasize robust findings and practical limits. Do not introduce new analyses.
+-->
+
 <!-- Concisely answer each research question, emphasize the strongest supported findings and their robustness, and provide practical recommendations consistent with the evidence. -->
 
 # References
+
+<!-- IMPROVEMENT NOTES | ADD SOURCES
+Cite CDC 2024 tract release and methodology, census boundary source, packages and any external methodological or substantive claims. Use a consistent citation style and add bibliography metadata if using BibTeX.
+-->
 
 <!-- Cite CDC PLACES data and methodology, statistical methods, software packages, and external substantive claims using a consistent citation style. -->
 
 # Appendix: Response to Peer and Instructor Feedback
 
+<!-- IMPROVEMENT NOTES | REQUIRED
+Create a feedback-response table with each substantive comment, what analysis or text addresses it, and the report section/figure. Explicitly address mortality vs prevalence, insurance, sleep correlates, population/precision, age confounding, ranking sensitivity, public health use and optional geographic comparisons. Mark deferred items honestly.
+-->
+
 <!-- Document how the final analysis addresses each substantive comment: regression/prediction, insurance and socioeconomic confounding, sleep correlates, population differences, estimate precision, ranking sensitivity, resource allocation, and the distinction between prevalence and mortality exposure. Explain why optional urban-rural or neighboring-state comparisons were included or deferred. -->
 
 # Appendix: Supplementary Results
+
+<!-- IMPROVEMENT NOTES | KEEP / ORGANIZE
+Move detailed diagnostics, sensitivity plots and extra tables here. Number and cite all figures/tables in the narrative. Keep main rendered report around 10–15 pages, no displayed code. Verify clean-session execution, dependency instructions, cached source data and exported tables.
+-->
 
 <!-- Include additional diagnostic plots, sensitivity results, or supporting tables that are useful but not essential to the main narrative. Keep the main report focused and readable. -->
 
 <!-- Submission reminder: Aim for a polished 10–15-page rendered report with numbered, titled, and referenced figures and tables; no displayed code. Submit the QMD, required data/scripts and dependency documentation, and verify that all results regenerate from a clean R session. Unsupervised analysis is optional and is not included in this outline. -->
 
 ## Optional Composite County Rankings
+
+<!-- IMPROVEMENT NOTES | OPTIONAL; DEPRIORITIZE
+Original RQ2 code is retained for reference, not the revised RQ2 answer. Consider excluding from final render unless useful. If included, compare equal indicator and equal domain weights or alternative indicator subsets, avoid comparing counties with unequal indicator coverage, and label tract-resampling intervals as sensitivity only. Do not call aggregated crude prevalence an official demographic-adjusted county health score.
+-->
 
 <!-- Existing original RQ2. Treat as exploratory sensitivity to tract resampling only, not an official county prevalence estimate or a definitive overall health ranking. Compare alternative indicator/domain weighting before drawing conclusions. -->
 
