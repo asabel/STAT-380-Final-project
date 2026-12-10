@@ -1,25 +1,190 @@
 ---
-title: "CDC-PLACES-STAT380_FINALQMD"
-format: html
+title: "Investigating Health Disparities Across Pennsylvania"
+subtitle: "Health Behaviors, Preventive Healthcare, and Healthcare Accessibility"
+author: "Group Members"
+format:
+  html:
+    toc: true
+    number-sections: true
+  pdf:
+    toc: true
+    number-sections: true
+execute:
+  echo: false
+  warning: false
+  message: false
 ---
 
-## Quarto
+# Introduction and Research Questions
 
-Quarto enables you to weave together content and executable code into a finished document. To learn more about Quarto see <https://quarto.org>.
+<!-- Introduce the public health problem, explain why county-level disparities in Pennsylvania matter, and establish the motivation and objectives of the analysis. -->
 
-## Running Code
+## Background and Motivation
 
-When you click the **Render** button a document will be generated that includes both content and the output of embedded code. You can embed code like this:
+<!-- Introduce CDC PLACES and explain how health behaviors, preventive care, and healthcare access may relate to geographic differences in health outcomes. -->
 
-```{r}
-1 + 1
-```
+## Research Questions
 
-You can add options to executable code like this 
+<!-- State the three research questions and distinguish the descriptive, inferential, and predictive objectives. Explain why each question is meaningful. -->
 
-```{r}
-#| echo: false
-2 * 2
-```
+1. To what extent is insufficient sleep associated with preventive healthcare utilization after accounting for healthcare access and socioeconomic conditions?
+2. Which health behaviors, preventive healthcare practices, and healthcare-access factors are most informative for explaining and predicting adverse health outcomes across Pennsylvania counties?
+3. Which preventive healthcare services exhibit the greatest geographic disparities, and which counties have particularly low utilization relative to their measured characteristics?
 
-The `echo: false` option disables the printing of code (only output is displayed).
+# Data Description and Wrangling
+
+<!-- Describe the data source, unit of observation, variables, cleaning decisions, and limitations of the measurements. Make the analysis reproducible. -->
+
+## Data Source and Study Population
+
+<!-- Describe the CDC PLACES 2025 release, filter to Pennsylvania, verify the expected 67 counties, identify the underlying survey years and eligible populations, and define the geographic scope. -->
+
+## Variable Selection and Definitions
+
+<!-- Provide a variable summary table grouped by health outcomes, health behaviors, preventive care, healthcare access, and socioeconomic conditions. Confirm actual availability and missingness before selecting predictors. -->
+
+## Data Cleaning and Transformation
+
+<!-- Check duplicates, missing values, variable types and units. Select age-adjusted prevalence for geographic comparisons where available; retain crude estimates for sensitivity checks. Extract confidence intervals and population information. Document any exclusions. -->
+
+## Measurement, Population Size, and Precision
+
+<!-- Explain model-based prevalence estimates, differences in eligible populations, and the distinction between prevalence and mortality. Describe population weights and approximate inverse-variance weights derived from confidence intervals; do not treat estimated prevalence as observed event counts. -->
+
+# Exploratory Data Analysis
+
+<!-- Explore distributions, geographic variation, relationships between variables, and estimate reliability. Connect each finding to the subsequent research questions. -->
+
+## Distribution of Health Indicators
+
+<!-- Use descriptive statistics, histograms, and boxplots to examine selected indicators, variability, skewness, and potential outliers. -->
+
+## Geographic Patterns Across Pennsylvania
+
+<!-- Use county choropleth maps or county-level plots to visualize insufficient sleep, depression, diabetes, insurance coverage, and selected preventive services. Discuss notable geographic patterns without implying causation. -->
+
+## Relationships Between Health Indicators
+
+<!-- Use a correlation heatmap and targeted scatterplots to investigate associations between behaviors, preventive care, access, socioeconomic conditions, and outcomes. Identify potential confounders and correlated predictors. -->
+
+## Population Size and Reliability of Estimates
+
+<!-- Plot population size against confidence interval width for selected outcomes. Assess whether estimates for smaller counties are less precise and motivate weighted sensitivity analyses. -->
+
+## Summary of Exploratory Findings
+
+<!-- Summarize the most meaningful patterns and explain how they inform predictor selection, model specifications, and subsequent analyses. -->
+
+# Research Question 1: Insufficient Sleep and Preventive Healthcare
+
+<!-- Investigate whether county-level insufficient sleep is associated with preventive healthcare utilization before and after accounting for measured access and socioeconomic factors. -->
+
+## Response and Predictor Selection
+
+<!-- Use routine checkup prevalence as the primary response and insufficient sleep as the primary predictor. Consider uninsured prevalence and available socioeconomic measures as controls; dental visits may be a secondary response. -->
+
+## Regression Models
+
+<!-- Fit a simple linear regression, a model adjusted for healthcare access, and a model additionally adjusted for available socioeconomic conditions. Consider a sleep-by-insurance interaction only if justified by the research question and data. -->
+
+## Statistical Inference and Model Comparison
+
+<!-- Report effect sizes in percentage points, confidence intervals, hypothesis tests, adjusted R-squared, and appropriate nested F-tests. Compare the sleep coefficient across models and distinguish adjustment from evidence of causality. -->
+
+## Model Diagnostics
+
+<!-- Assess linearity, residual variance, residual normality, multicollinearity, influential counties, and possible spatial patterns in residuals. Document any remedial decisions. -->
+
+## Weighted Sensitivity Analysis
+
+<!-- Compare unweighted regression with relevant population-weighted and approximate inverse-variance weighted regression where feasible. Explain the different targets of weighting and whether the estimated association remains robust. -->
+
+## RQ1 Findings
+
+<!-- Answer the research question directly, explaining the direction, magnitude, uncertainty, and robustness of the sleep association and how it changes after adjustment. -->
+
+# Research Question 2: Explaining and Predicting Adverse Health Outcomes
+
+<!-- Develop a small set of competing models to assess which predictor groups are most informative for county-level depression and diabetes prevalence. Keep the model complexity appropriate for 67 counties. -->
+
+## Health Outcomes and Predictor Groups
+
+<!-- Define depression and diabetes prevalence as separate responses. Select a parsimonious set of available behavioral, preventive care, healthcare-access, and socioeconomic predictors. Justify inclusion and avoid leakage or outcome-derived predictors. -->
+
+## Model Development
+
+<!-- Compare a training-mean baseline, behavior-only model, prevention-only model, access/socioeconomic model, and a combined model. Consider ridge regression as an optional extension if justified by multicollinearity or predictive performance. -->
+
+## Cross-Validation and Model Evaluation
+
+<!-- Use identical repeated five-fold cross-validation splits for competing models. Perform preprocessing and any tuning within training folds; use nested resampling if tuning ridge. Compare out-of-fold RMSE and MAE against the training-mean baseline. -->
+
+## Predictor and Predictor-Group Contributions
+
+<!-- Examine interpretable regression coefficients and changes in cross-validated error when predictor groups are added or removed. Compare findings across depression and diabetes without interpreting predictive importance as causal influence. -->
+
+## Model Diagnostics and Sensitivity Analysis
+
+<!-- Check assumptions for selected regression models. Compare relevant population or precision weights, crude versus age-adjusted outcomes where available, and sensitivity to influential counties. Consider spatially grouped validation if feasible. -->
+
+## RQ2 Findings
+
+<!-- Identify which models and predictor groups are most informative, whether additional complexity improves prediction, and whether the findings differ by health outcome. Report predictive limitations and uncertainty. -->
+
+# Research Question 3: Geographic Disparities in Preventive Healthcare
+
+<!-- Identify which preventive services exhibit substantial geographic variation and which counties warrant further investigation, without creating an arbitrary overall county health score. -->
+
+## Preventive Service Comparisons
+
+<!-- Compare available preventive services such as routine checkups, dental visits, and cancer screenings. Document measure-specific eligibility and differences in definitions before comparing rates. -->
+
+## Disparity Metrics and Ranking Sensitivity
+
+<!-- Compare maximum-minus-minimum range, 90th-minus-10th percentile gap, interquartile range, and standard deviation. Examine whether service rankings are robust to metric selection and relevant population weighting. -->
+
+## Outcome-Specific County Comparisons
+
+<!-- Identify counties with low utilization for individual services, examine confidence intervals and recurring patterns, and avoid treating uncertain rankings as definitive. -->
+
+## Observed Versus Predicted Utilization
+
+<!-- Use out-of-fold predictions from the RQ1 model for routine checkups (and other services only if separately modeled). Calculate observed-minus-predicted residuals and flag counties with unusually low utilization for further investigation. -->
+
+## RQ3 Findings and Public Health Priorities
+
+<!-- Summarize the services with the largest robust disparities and counties with low or lower-than-predicted utilization. Explain how these descriptive findings could guide further investigation and outreach. -->
+
+# Discussion and Limitations
+
+<!-- Integrate the three research questions into one coherent narrative. Distinguish descriptive findings, statistical associations, and predictive performance. -->
+
+## Summary and Practical Implications
+
+<!-- Explain how behavioral factors, preventive care, and healthcare access relate to the observed geographic disparities. Discuss potential uses for public health planning and resource allocation. -->
+
+## Limitations
+
+<!-- Address model-based estimates, shared estimation inputs, ecological fallacy, cross-sectional design, measurement and eligibility differences, missing predictors, small sample size, spatial dependence, and limitations of weighting and prediction. Avoid causal claims. -->
+
+## Future Research
+
+<!-- Discuss useful extensions such as urban-rural classifications, neighboring-state comparisons, individual-level data, and spatial modeling. Note that new data collection or dataset combinations may require instructor approval. -->
+
+# Conclusion
+
+<!-- Concisely answer each research question, emphasize the strongest supported findings and their robustness, and provide practical recommendations consistent with the evidence. -->
+
+# References
+
+<!-- Cite CDC PLACES data and methodology, statistical methods, software packages, and external substantive claims using a consistent citation style. -->
+
+# Appendix: Response to Peer and Instructor Feedback
+
+<!-- Document how the final analysis addresses each substantive comment: regression/prediction, insurance and socioeconomic confounding, sleep correlates, population differences, estimate precision, ranking sensitivity, resource allocation, and the distinction between prevalence and mortality exposure. Explain why optional urban-rural or neighboring-state comparisons were included or deferred. -->
+
+# Appendix: Supplementary Results
+
+<!-- Include additional diagnostic plots, sensitivity results, or supporting tables that are useful but not essential to the main narrative. Keep the main report focused and readable. -->
+
+<!-- Submission reminder: Aim for a polished 10–15-page rendered report with numbered, titled, and referenced figures and tables; no displayed code. Submit the QMD, required data/scripts and dependency documentation, and verify that all results regenerate from a clean R session. Unsupervised analysis is optional and is not included in this outline. -->
