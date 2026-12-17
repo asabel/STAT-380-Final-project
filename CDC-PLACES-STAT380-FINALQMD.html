@@ -158,7 +158,6 @@ Explain why geographic differences in prevention and health matter. Use census t
 -->
 <!-- Introduce the public health problem, explain why county-level disparities in Pennsylvania matter, and establish the motivation and objectives of the analysis. -->
 <pre><code>
-
 ## Research Questions
 
 ```{=html}
@@ -312,53 +311,135 @@ Summarize 3–4 actual findings that motivate predictors, geographic grouping, w
 </section>
 <section id="research-question-1-insufficient-sleep-and-preventive-healthcare" class="level1" data-number="4">
 <h1 data-number="4"><span class="header-section-number">4</span> Research Question 1: Insufficient Sleep and Preventive Healthcare</h1>
-<!-- IMPROVEMENT NOTES | LARGELY IMPLEMENTED
-Retain existing models and plots. Primary goal is association, not causal estimation. Prioritize routine checkups and dental visits; use other outcomes and the preventive index as secondary analyses. Add comparable samples, diagnostics, raw-unit CIs and precision sensitivity.
--->
-<!-- Investigate whether tract-level insufficient sleep is associated with preventive healthcare utilization before and after accounting for measured access and socioeconomic factors. -->
+<p>This section examines whether census tracts with more insufficient sleep also have different levels of preventive service use.</p>
 <section id="response-and-predictor-selection" class="level2" data-number="4.1">
 <h2 data-number="4.1" class="anchored" data-anchor-id="response-and-predictor-selection"><span class="header-section-number">4.1</span> Response and Predictor Selection</h2>
-<!-- IMPROVEMENT NOTES | KEEP / REFINE
-Define SLEEP as estimated percentage with less than 7 hours sleep; responses are service-specific prevalence. ACCESS2 and available social needs are adjustments. Health behaviors in M4 may be mediators or confounders; present M4 as secondary adjustment. Document eligibility and rationale. Do not claim that poverty or unemployment were controlled if absent.
--->
-<!-- The script models each available preventive service plus a mean standardized preventive-use index. Insufficient sleep is the primary predictor; controls include insurance, available social needs and health behaviors. -->
+<p>The primary predictor is the estimated percentage of adults sleeping less than seven hours per night. Routine checkups and dental visits are the main outcomes. Other preventive services and the preventive-use index are secondary outcomes. The main adjusted model accounts for lack of health insurance and for differences between counties. A further model adds health behaviors, which could be either confounders or part of the pathway linking sleep to preventive care.</p>
 </section>
 <section id="regression-models" class="level2" data-number="4.2">
 <h2 data-number="4.2" class="anchored" data-anchor-id="regression-models"><span class="header-section-number">4.2</span> Regression Models</h2>
-<!-- IMPROVEMENT NOTES | KEEP / IMPROVE
-Keep M1–M4 and county-clustered inference. Compare models within each outcome using a common complete-case sample for all relevant covariates so changes are not driven by sample composition; report sample sizes and county counts. M2–M4 fixed effects estimate within-county associations, unlike M1. Optionally fit centered SLEEP × ACCESS2 with an interaction plot if substantively justified.
--->
-<!-- The script fits four specifications: unadjusted, county fixed effects, insurance/social needs, and additional behavioral controls. A sleep-by-insurance interaction is not currently implemented. -->
+<p>For each outcome, we fit four population-weighted linear regression models: (M1) sleep only, (M2) sleep with county fixed effects, (M3) M2 plus healthcare access, and (M4) M3 plus health behaviors. All four use the same tracts for a given outcome. Standard errors are clustered by county, and Holm’s method adjusts the p-values across preventive services within each model.</p>
 </section>
 <section id="statistical-inference-and-model-comparison" class="level2" data-number="4.3">
 <h2 data-number="4.3" class="anchored" data-anchor-id="statistical-inference-and-model-comparison"><span class="header-section-number">4.3</span> Statistical Inference and Model Comparison</h2>
-<!-- IMPROVEMENT NOTES | PARTIAL
-Retain Holm adjustment and coefficient forest plot. Export raw SLEEP coefficient and raw 95% CI as well as standardized effects. Interpret 5 percentage-point increase in short sleep in outcome percentage points; prev_idx uses index units, not percentage points. Report cluster-robust CIs and p-values with appropriate cluster degrees of freedom; use cluster-robust Wald tests rather than conventional nested F-tests if comparing covariate blocks. Compare adjusted fit only on the same data. Label exploratory multiple comparisons.
--->
-<!-- Report effect sizes in percentage points, confidence intervals, hypothesis tests, adjusted R-squared, and appropriate nested F-tests. Compare the sleep coefficient across models and distinguish adjustment from evidence of causality. -->
+<p><a href="#tbl-q1-main" class="quarto-xref">Table&nbsp;1</a> reports the change in each outcome associated with a 5 percentage-point increase in insufficient sleep. Changes are in percentage points, except for the preventive-use index, which is in standardized units.</p>
 <div class="cell">
-<div class="cell-output cell-output-stdout">
-<pre><code># A tibble: 6 × 8
-  outcome_label           n pp_per_sd_sleep std_effect std_low std_high        p
-  &lt;chr&gt;               &lt;int&gt;           &lt;dbl&gt;      &lt;dbl&gt;   &lt;dbl&gt;    &lt;dbl&gt;    &lt;dbl&gt;
-1 Annual checkup       3408           0.608     0.254   -0.313   0.820  3.80e- 1
-2 Dental visit         3408          -6.15     -0.658   -0.737  -0.578  5.60e-57
-3 Cholesterol screen…  3408          -1.32     -0.277   -0.520  -0.0351 2.48e- 2
-4 Mammography          3405          -0.334    -0.0982  -0.321   0.125  3.88e- 1
-5 Colorectal screeni…  3408          -1.73     -0.324   -0.512  -0.135  7.81e- 4
-6 Preventive-use ind…  3405          -0.219    -0.276   -0.596   0.0440 9.09e- 2
-# ℹ 1 more variable: p_holm &lt;dbl&gt;</code></pre>
+<div id="tbl-q1-main" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-q1-main-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: Main adjusted model (M3): change per 5-point increase in insufficient sleep.
+</figcaption>
+<div aria-describedby="tbl-q1-main-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="cell caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 28%">
+<col style="width: 6%">
+<col style="width: 8%">
+<col style="width: 6%">
+<col style="width: 10%">
+<col style="width: 11%">
+<col style="width: 7%">
+<col style="width: 6%">
+<col style="width: 14%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Outcome</th>
+<th style="text-align: right;">Tracts</th>
+<th style="text-align: right;">Counties</th>
+<th style="text-align: right;">Change</th>
+<th style="text-align: right;">95% CI low</th>
+<th style="text-align: right;">95% CI high</th>
+<th style="text-align: left;">p-value</th>
+<th style="text-align: left;">Holm p</th>
+<th style="text-align: right;">Adj. R-squared</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Annual checkup</td>
+<td style="text-align: right;">3408</td>
+<td style="text-align: right;">67</td>
+<td style="text-align: right;">0.640</td>
+<td style="text-align: right;">-0.815</td>
+<td style="text-align: right;">2.096</td>
+<td style="text-align: left;">0.3831</td>
+<td style="text-align: left;">0.7661</td>
+<td style="text-align: right;">0.204</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Dental visit</td>
+<td style="text-align: right;">3408</td>
+<td style="text-align: right;">67</td>
+<td style="text-align: right;">-6.476</td>
+<td style="text-align: right;">-7.273</td>
+<td style="text-align: right;">-5.679</td>
+<td style="text-align: left;">&lt;0.001</td>
+<td style="text-align: left;">&lt;0.001</td>
+<td style="text-align: right;">0.932</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Cholesterol screening</td>
+<td style="text-align: right;">3408</td>
+<td style="text-align: right;">67</td>
+<td style="text-align: right;">-1.393</td>
+<td style="text-align: right;">-2.633</td>
+<td style="text-align: right;">-0.154</td>
+<td style="text-align: left;">0.0281</td>
+<td style="text-align: left;">0.0844</td>
+<td style="text-align: right;">0.400</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Mammography</td>
+<td style="text-align: right;">3405</td>
+<td style="text-align: right;">67</td>
+<td style="text-align: right;">-0.352</td>
+<td style="text-align: right;">-1.167</td>
+<td style="text-align: right;">0.462</td>
+<td style="text-align: left;">0.3907</td>
+<td style="text-align: left;">0.7661</td>
+<td style="text-align: right;">0.618</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Colorectal screening</td>
+<td style="text-align: right;">3408</td>
+<td style="text-align: right;">67</td>
+<td style="text-align: right;">-1.827</td>
+<td style="text-align: right;">-2.911</td>
+<td style="text-align: right;">-0.742</td>
+<td style="text-align: left;">0.0013</td>
+<td style="text-align: left;">0.0052</td>
+<td style="text-align: right;">0.789</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Preventive-use index (mean z)</td>
+<td style="text-align: right;">3405</td>
+<td style="text-align: right;">67</td>
+<td style="text-align: right;">-0.231</td>
+<td style="text-align: right;">-0.505</td>
+<td style="text-align: right;">0.042</td>
+<td style="text-align: left;">0.0956</td>
+<td style="text-align: left;"></td>
+<td style="text-align: right;">0.674</td>
+</tr>
+</tbody>
+</table>
 </div>
 </div>
+</figure>
+</div>
+</div>
+<p><a href="#fig-q1-models" class="quarto-xref">Figure&nbsp;2</a> shows how the sleep association changes as adjustments are added.</p>
 <div class="cell">
 <div class="cell-output-display">
-<div id="fig-sleep-regression-effects" class="quarto-float quarto-figure quarto-figure-center anchored">
+<div id="fig-q1-models" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-sleep-regression-effects-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="CDC-PLACES-STAT380-FINALQMD_files/figure-html/fig-sleep-regression-effects-1.png" class="img-fluid figure-img" width="672">
+<div aria-describedby="fig-q1-models-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="CDC-PLACES-STAT380-FINALQMD_files/figure-html/fig-q1-models-1.png" class="img-fluid figure-img" width="672">
 </div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-sleep-regression-effects-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;2: Standardized sleep coefficients across adjusted and unadjusted regression specifications.
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-q1-models-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: Change per 5-point increase in insufficient sleep across models, with county-clustered 95% confidence intervals.
 </figcaption>
 </figure>
 </div>
@@ -367,34 +448,361 @@ Figure&nbsp;2: Standardized sleep coefficients across adjusted and unadjusted re
 </section>
 <section id="model-diagnostics" class="level2" data-number="4.4">
 <h2 data-number="4.4" class="anchored" data-anchor-id="model-diagnostics"><span class="header-section-number">4.4</span> Model Diagnostics</h2>
-<!-- IMPROVEMENT NOTES | PARTIAL
-Keep Moran I as a spatial diagnostic, not a full correction. Store fitted models; add residual vs fitted, Q-Q, leverage/Cook distance and VIF for substantive covariates (handle county factor appropriately). Check nonlinear SLEEP relationships and predictions outside 0–100; assess influence of whole counties. Discuss residual spatial dependence beyond county clustering. Move extended plots to appendix.
--->
-<!-- Assess linearity, residual variance, residual normality, multicollinearity, influential counties, and possible spatial patterns in residuals. Document any remedial decisions. -->
+<p>We check the main model for nonlinearity, unequal residual variance, departures from normality, collinearity, influential counties, and spatial clustering.</p>
 <div class="cell">
-<div class="cell-output cell-output-stdout">
-<pre><code># A tibble: 1 × 2
-  morans_I p_value
-     &lt;dbl&gt;   &lt;dbl&gt;
-1    0.426       0</code></pre>
+<div id="tbl-q1-diagnostics" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-q1-diagnostics-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2: Diagnostics for the main model (M3).
+</figcaption>
+<div aria-describedby="tbl-q1-diagnostics-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="cell caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 22%">
+<col style="width: 8%">
+<col style="width: 8%">
+<col style="width: 15%">
+<col style="width: 15%">
+<col style="width: 15%">
+<col style="width: 7%">
+<col style="width: 5%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Outcome</th>
+<th style="text-align: right;">Largest VIF</th>
+<th style="text-align: left;">Curvature p</th>
+<th style="text-align: right;">Leave-county-out min</th>
+<th style="text-align: right;">Leave-county-out max</th>
+<th style="text-align: right;">Fitted outside 0-100</th>
+<th style="text-align: right;">Moran’s I</th>
+<th style="text-align: left;">Moran p</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Annual checkup</td>
+<td style="text-align: right;">2.023</td>
+<td style="text-align: left;">&lt;0.001</td>
+<td style="text-align: right;">-0.582</td>
+<td style="text-align: right;">0.753</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.374</td>
+<td style="text-align: left;">&lt;0.001</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Dental visit</td>
+<td style="text-align: right;">2.023</td>
+<td style="text-align: left;">&lt;0.001</td>
+<td style="text-align: right;">-7.028</td>
+<td style="text-align: right;">-6.331</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.284</td>
+<td style="text-align: left;">&lt;0.001</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Cholesterol screening</td>
+<td style="text-align: right;">2.023</td>
+<td style="text-align: left;">&lt;0.001</td>
+<td style="text-align: right;">-2.374</td>
+<td style="text-align: right;">-1.299</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.405</td>
+<td style="text-align: left;">&lt;0.001</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Mammography</td>
+<td style="text-align: right;">2.015</td>
+<td style="text-align: left;">&lt;0.001</td>
+<td style="text-align: right;">-1.038</td>
+<td style="text-align: right;">-0.235</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.263</td>
+<td style="text-align: left;">&lt;0.001</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Colorectal screening</td>
+<td style="text-align: right;">2.023</td>
+<td style="text-align: left;">&lt;0.001</td>
+<td style="text-align: right;">-2.783</td>
+<td style="text-align: right;">-1.728</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.254</td>
+<td style="text-align: left;">&lt;0.001</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Preventive-use index (mean z)</td>
+<td style="text-align: right;">2.015</td>
+<td style="text-align: left;">&lt;0.001</td>
+<td style="text-align: right;">-0.463</td>
+<td style="text-align: right;">-0.210</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">0.426</td>
+<td style="text-align: left;">&lt;0.001</td>
+</tr>
+</tbody>
+</table>
 </div>
 </div>
-<!-- TODO: Add residual-versus-fitted and Q-Q plots, influence diagnostics and collinearity checks. Moran’s I only assesses spatial dependence. -->
+</figure>
+</div>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-q1-residuals" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-q1-residuals-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="CDC-PLACES-STAT380-FINALQMD_files/figure-html/fig-q1-residuals-1.png" class="img-fluid figure-img" width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-q1-residuals-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: Residuals versus fitted values for the main model.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-q1-qq" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-q1-qq-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="CDC-PLACES-STAT380-FINALQMD_files/figure-html/fig-q1-qq-1.png" class="img-fluid figure-img" width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-q1-qq-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4: Normal Q-Q plots of weighted, standardized residuals.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
 </section>
 <section id="weighted-sensitivity-analysis" class="level2" data-number="4.5">
 <h2 data-number="4.5" class="anchored" data-anchor-id="weighted-sensitivity-analysis"><span class="header-section-number">4.5</span> Weighted Sensitivity Analysis</h2>
-<!-- IMPROVEMENT NOTES | PARTIAL
-Keep population-weighted, unweighted and smallest-decile exclusion analyses. Add outcome-specific approximate inverse-variance weighted models using valid CI weights; compare on the same eligible sample and report exclusions and extreme weights. Show one table/plot of sleep estimates and CIs across approaches. Adult-population weighting and precision weighting answer different questions; neither is an exact survey weight.
--->
-<!-- Compare unweighted regression with relevant population-weighted and approximate inverse-variance weighted regression where feasible. Explain the different targets of weighting and whether the estimated association remains robust. -->
-<!-- Implemented above in sleep-model-weighted-sensitivity: q1_out contains three weighting/sample specifications. TODO: Present comparisons and discuss limitations; no inverse-variance weighting is implemented. -->
+<p>We refit the main model without weights, without the smallest tenth of tracts by population, and with approximate inverse-variance weights derived from the PLACES confidence intervals. The last approach gives more weight to more precise estimates and is not applied to the preventive-use index, which has no published interval.</p>
+<div class="cell">
+<div id="tbl-q1-sensitivity" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-q1-sensitivity-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;3: Sensitivity of the main model: change per 5-point increase in insufficient sleep.
+</figcaption>
+<div aria-describedby="tbl-q1-sensitivity-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="cell caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 35%">
+<col style="width: 21%">
+<col style="width: 8%">
+<col style="width: 8%">
+<col style="width: 12%">
+<col style="width: 14%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Outcome</th>
+<th style="text-align: left;">Approach</th>
+<th style="text-align: right;">Tracts</th>
+<th style="text-align: right;">Change</th>
+<th style="text-align: right;">95% CI low</th>
+<th style="text-align: right;">95% CI high</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Annual checkup</td>
+<td style="text-align: left;">Population</td>
+<td style="text-align: right;">3408</td>
+<td style="text-align: right;">0.640</td>
+<td style="text-align: right;">-0.815</td>
+<td style="text-align: right;">2.096</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Annual checkup</td>
+<td style="text-align: left;">Unweighted</td>
+<td style="text-align: right;">3408</td>
+<td style="text-align: right;">0.690</td>
+<td style="text-align: right;">-0.503</td>
+<td style="text-align: right;">1.883</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Annual checkup</td>
+<td style="text-align: left;">Drop smallest 10%</td>
+<td style="text-align: right;">3068</td>
+<td style="text-align: right;">0.589</td>
+<td style="text-align: right;">-1.013</td>
+<td style="text-align: right;">2.192</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Annual checkup</td>
+<td style="text-align: left;">Inverse variance</td>
+<td style="text-align: right;">3408</td>
+<td style="text-align: right;">0.842</td>
+<td style="text-align: right;">-0.149</td>
+<td style="text-align: right;">1.833</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Dental visit</td>
+<td style="text-align: left;">Population</td>
+<td style="text-align: right;">3408</td>
+<td style="text-align: right;">-6.476</td>
+<td style="text-align: right;">-7.273</td>
+<td style="text-align: right;">-5.679</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Dental visit</td>
+<td style="text-align: left;">Unweighted</td>
+<td style="text-align: right;">3408</td>
+<td style="text-align: right;">-6.523</td>
+<td style="text-align: right;">-7.285</td>
+<td style="text-align: right;">-5.762</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Dental visit</td>
+<td style="text-align: left;">Drop smallest 10%</td>
+<td style="text-align: right;">3068</td>
+<td style="text-align: right;">-6.426</td>
+<td style="text-align: right;">-7.222</td>
+<td style="text-align: right;">-5.631</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Dental visit</td>
+<td style="text-align: left;">Inverse variance</td>
+<td style="text-align: right;">3408</td>
+<td style="text-align: right;">-6.497</td>
+<td style="text-align: right;">-7.172</td>
+<td style="text-align: right;">-5.821</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Cholesterol screening</td>
+<td style="text-align: left;">Population</td>
+<td style="text-align: right;">3408</td>
+<td style="text-align: right;">-1.393</td>
+<td style="text-align: right;">-2.633</td>
+<td style="text-align: right;">-0.154</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Cholesterol screening</td>
+<td style="text-align: left;">Unweighted</td>
+<td style="text-align: right;">3408</td>
+<td style="text-align: right;">-1.382</td>
+<td style="text-align: right;">-2.398</td>
+<td style="text-align: right;">-0.366</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Cholesterol screening</td>
+<td style="text-align: left;">Drop smallest 10%</td>
+<td style="text-align: right;">3068</td>
+<td style="text-align: right;">-1.408</td>
+<td style="text-align: right;">-2.769</td>
+<td style="text-align: right;">-0.047</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Cholesterol screening</td>
+<td style="text-align: left;">Inverse variance</td>
+<td style="text-align: right;">3408</td>
+<td style="text-align: right;">-1.328</td>
+<td style="text-align: right;">-2.125</td>
+<td style="text-align: right;">-0.531</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Mammography</td>
+<td style="text-align: left;">Population</td>
+<td style="text-align: right;">3405</td>
+<td style="text-align: right;">-0.352</td>
+<td style="text-align: right;">-1.167</td>
+<td style="text-align: right;">0.462</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Mammography</td>
+<td style="text-align: left;">Unweighted</td>
+<td style="text-align: right;">3405</td>
+<td style="text-align: right;">-0.370</td>
+<td style="text-align: right;">-1.092</td>
+<td style="text-align: right;">0.352</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Mammography</td>
+<td style="text-align: left;">Drop smallest 10%</td>
+<td style="text-align: right;">3065</td>
+<td style="text-align: right;">-0.353</td>
+<td style="text-align: right;">-1.213</td>
+<td style="text-align: right;">0.507</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Mammography</td>
+<td style="text-align: left;">Inverse variance</td>
+<td style="text-align: right;">3405</td>
+<td style="text-align: right;">-0.028</td>
+<td style="text-align: right;">-0.654</td>
+<td style="text-align: right;">0.598</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Colorectal screening</td>
+<td style="text-align: left;">Population</td>
+<td style="text-align: right;">3408</td>
+<td style="text-align: right;">-1.827</td>
+<td style="text-align: right;">-2.911</td>
+<td style="text-align: right;">-0.742</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Colorectal screening</td>
+<td style="text-align: left;">Unweighted</td>
+<td style="text-align: right;">3408</td>
+<td style="text-align: right;">-1.961</td>
+<td style="text-align: right;">-2.926</td>
+<td style="text-align: right;">-0.995</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Colorectal screening</td>
+<td style="text-align: left;">Drop smallest 10%</td>
+<td style="text-align: right;">3068</td>
+<td style="text-align: right;">-1.811</td>
+<td style="text-align: right;">-2.953</td>
+<td style="text-align: right;">-0.670</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Colorectal screening</td>
+<td style="text-align: left;">Inverse variance</td>
+<td style="text-align: right;">3408</td>
+<td style="text-align: right;">-1.735</td>
+<td style="text-align: right;">-2.609</td>
+<td style="text-align: right;">-0.862</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Preventive-use index (mean z)</td>
+<td style="text-align: left;">Population</td>
+<td style="text-align: right;">3405</td>
+<td style="text-align: right;">-0.231</td>
+<td style="text-align: right;">-0.505</td>
+<td style="text-align: right;">0.042</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Preventive-use index (mean z)</td>
+<td style="text-align: left;">Unweighted</td>
+<td style="text-align: right;">3405</td>
+<td style="text-align: right;">-0.234</td>
+<td style="text-align: right;">-0.463</td>
+<td style="text-align: right;">-0.005</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Preventive-use index (mean z)</td>
+<td style="text-align: left;">Drop smallest 10%</td>
+<td style="text-align: right;">3065</td>
+<td style="text-align: right;">-0.235</td>
+<td style="text-align: right;">-0.531</td>
+<td style="text-align: right;">0.061</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
 </section>
 <section id="rq1-findings" class="level2" data-number="4.6">
 <h2 data-number="4.6" class="anchored" data-anchor-id="rq1-findings"><span class="header-section-number">4.6</span> RQ1 Findings</h2>
-<!-- IMPROVEMENT NOTES | WRITING REQUIRED
-State direction, effect size, uncertainty, whether adjustment attenuates the association, whether results agree across services/weights, and whether spatial dependence changes interpretation. Do not claim short sleep causes lower preventive care.
--->
-<!-- Answer the research question directly, explaining the direction, magnitude, uncertainty, and robustness of the sleep association and how it changes after adjustment. -->
+<!-- To be written after results are reviewed. -->
 </section>
 </section>
 <section id="research-question-2-explaining-and-predicting-adverse-health-outcomes" class="level1" data-number="5">
@@ -487,7 +895,7 @@ Retain existing weighted P90–P10, CV, shortfall and insurance gaps. Add tract 
 <img src="CDC-PLACES-STAT380-FINALQMD_files/figure-html/fig-preventive-service-disparities-1.png" class="img-fluid figure-img" width="672">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-preventive-service-disparities-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;3: Preventive-service distributions, weighted percentile gaps and uninsured-quartile gaps.
+Figure&nbsp;5: Preventive-service distributions, weighted percentile gaps and uninsured-quartile gaps.
 </figcaption>
 </figure>
 </div>
@@ -508,7 +916,7 @@ Keep cnty_span but retain underlying county-by-service summary before taking ext
 <img src="CDC-PLACES-STAT380-FINALQMD_files/figure-html/fig-preventive-service-map-1.png" class="img-fluid figure-img" width="672">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-preventive-service-map-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;4: Tract-level map of the service ranked highest by the composite disparity metric.
+Figure&nbsp;6: Tract-level map of the service ranked highest by the composite disparity metric.
 </figcaption>
 </figure>
 </div>
@@ -630,7 +1038,7 @@ Original RQ2 code is retained for reference, not the revised RQ2 answer. Conside
 <img src="CDC-PLACES-STAT380-FINALQMD_files/figure-html/fig-county-ranking-intervals-1.png" class="img-fluid figure-img" width="672">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-county-ranking-intervals-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;5: Composite county ranks and tract-resampling intervals.
+Figure&nbsp;7: Composite county ranks and tract-resampling intervals.
 </figcaption>
 </figure>
 </div>
@@ -644,7 +1052,7 @@ Figure&nbsp;5: Composite county ranks and tract-resampling intervals.
 <img src="CDC-PLACES-STAT380-FINALQMD_files/figure-html/fig-county-indicator-heatmap-1.png" class="img-fluid figure-img" width="672">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-county-indicator-heatmap-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;6: County percentile ranks by individual indicator.
+Figure&nbsp;8: County percentile ranks by individual indicator.
 </figcaption>
 </figure>
 </div>
@@ -658,7 +1066,7 @@ Figure&nbsp;6: County percentile ranks by individual indicator.
 <img src="CDC-PLACES-STAT380-FINALQMD_files/figure-html/fig-composite-county-map-1.png" class="img-fluid figure-img" width="672">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-composite-county-map-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;7: Exploratory composite county health ranks.
+Figure&nbsp;9: Exploratory composite county health ranks.
 </figcaption>
 </figure>
 </div>
