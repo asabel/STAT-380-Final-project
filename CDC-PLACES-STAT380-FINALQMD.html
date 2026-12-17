@@ -56,8 +56,6 @@ ul.task-list li input[type="checkbox"] {
   <li><a href="#introduction-and-research-questions" id="toc-introduction-and-research-questions" class="nav-link active" data-scroll-target="#introduction-and-research-questions"><span class="header-section-number">1</span> Introduction and Research Questions</a>
   <ul class="collapse">
   <li><a href="#background-and-motivation" id="toc-background-and-motivation" class="nav-link" data-scroll-target="#background-and-motivation"><span class="header-section-number">1.1</span> Background and Motivation</a></li>
-  <li><a href="#background-and-motivation-1" id="toc-background-and-motivation-1" class="nav-link" data-scroll-target="#background-and-motivation-1"><span class="header-section-number">1.2</span> Background and Motivation</a></li>
-  <li><a href="#research-questions" id="toc-research-questions" class="nav-link" data-scroll-target="#research-questions"><span class="header-section-number">1.3</span> Research Questions</a></li>
   </ul></li>
   <li><a href="#data-description-and-wrangling" id="toc-data-description-and-wrangling" class="nav-link" data-scroll-target="#data-description-and-wrangling"><span class="header-section-number">2</span> Data Description and Wrangling</a>
   <ul class="collapse">
@@ -152,22 +150,21 @@ Keep existing seed and libraries. Document R/package versions; verify API and sh
 <p>Healthcare usage widely varies across Pennsylvania counties whether it is the outcomes themselves, preventive healthcare utilization or accessibility. It is essential to understand the barriers and healthcare risks some communities may experience, which can be navigated from the geographic disparities. The data that this report uses is the CDC Places which examines the health indicators at the census tract level while explaining the geographic disparities at the county level. In order to fully interpret the geographic health trends, our primary objective is the look further into how the health behaviors, preventive healthcare utilization, along with the socioeconomic conditions to determine their associations with the different outcomes. The following report applies an extensive EDA that looks into applying regression modelling techniques along with forecasting techniques in order to identify the essential information that gives us meaningful insights that help explain the disparities among the communities. The findings may help identify which counties need more investigation and help from public health organizations. The data is primarily served as observational, and should be represented as associations among the output rather than be interpreted as causal effects.</p>
 <section id="background-and-motivation" class="level2" data-number="1.1">
 <h2 data-number="1.1" class="anchored" data-anchor-id="background-and-motivation"><span class="header-section-number">1.1</span> Background and Motivation</h2>
+<p>Health and access to care can differ considerably from one community to another. These differences matter because chronic conditions such as depression and diabetes affect quality of life and place demands on individuals, families, and healthcare systems. Preventive services, including routine checkups, dental visits, and screenings, create opportunities to identify health concerns early and manage risks before they become more serious. Factors such as insurance coverage, transportation, and financial circumstances may affect whether people can use these services.</p>
+<p>Pennsylvania includes densely populated cities, suburbs, small towns, and rural areas, so statewide averages can hide important local differences. The CDC PLACES program provides small-area estimates that make it possible to examine health indicators across census tracts and summarize patterns by county. These estimates can reveal variation that would be difficult to see using statewide data alone.</p>
+<p>This study examines how health behaviors, preventive service use, and healthcare access are associated with health differences across Pennsylvania. Particular attention is given to insufficient sleep, which may be related to both health outcomes and the use of preventive care. By identifying geographic disparities and communities with unusually low service use, the analysis may help public health organizations decide where further investigation or outreach is needed. The findings describe community-level patterns and are not intended to establish causes or evaluate specific programs.</p>
 <!-- IMPROVEMENT NOTES | WRITING REQUIRED
 Explain why geographic differences in prevention and health matter. Use census tracts as the analytical unit and counties for summaries. Do not claim individual-level or causal effects.
 -->
 <!-- Introduce the public health problem, explain why county-level disparities in Pennsylvania matter, and establish the motivation and objectives of the analysis. -->
-</section>
-<section id="background-and-motivation-1" class="level2" data-number="1.2">
-<h2 data-number="1.2" class="anchored" data-anchor-id="background-and-motivation-1"><span class="header-section-number">1.2</span> Background and Motivation</h2>
-<!-- IMPROVEMENT NOTES | WRITING REQUIRED
-Introduce CDC PLACES small-area estimates and why behavior, prevention, access and social needs may be associated with health. Cite CDC documentation and motivate practical use without claiming program evaluation.
--->
-</section>
-<section id="research-questions" class="level2" data-number="1.3">
-<h2 data-number="1.3" class="anchored" data-anchor-id="research-questions"><span class="header-section-number">1.3</span> Research Questions</h2>
-<!-- IMPROVEMENT NOTES | KEEP / REFINE
+<pre><code>
+
+## Research Questions
+
+```{=html}
+&lt;!-- IMPROVEMENT NOTES | KEEP / REFINE
 Keep the three revised questions. RQ1 is inference about associations; RQ2 is prediction of depression and diabetes prevalence in held-out counties; RQ3 is descriptive disparities plus model-based screening for unexpectedly low utilization. Say social needs rather than income/employment unless those variables are actually added.
--->
+--&gt;</code></pre>
 <!-- State the three research questions and distinguish the descriptive, inferential, and predictive objectives. Explain why each question is meaningful. -->
 <ol type="1">
 <li>To what extent is insufficient sleep associated with preventive healthcare utilization after accounting for healthcare access and socioeconomic conditions?</li>
@@ -186,6 +183,8 @@ Retain acquisition and reshaping. Add missingness, geographic and value validati
 <p>Thirty PLACES measures were mapped to five related areas, and measures absent from the 2024 Pennsylvania release (such as social-need indicators FOODINSECU, HOUSINSECU, and LACKTRPT) are mentioned and do not affect the overall data analysis.</p>
 <section id="data-source-and-study-population" class="level2" data-number="2.1">
 <h2 data-number="2.1" class="anchored" data-anchor-id="data-source-and-study-population"><span class="header-section-number">2.1</span> Data Source and Study Population</h2>
+<p>This study uses census tract data from the 2024 release of the Centers for Disease Control and Prevention (CDC) PLACES program (dataset ID ai6z-tcin), accessed through data.cdc.gov. PLACES provides model-based small-area estimates derived from the Behavioral Risk Factor Surveillance System (BRFSS), combined with Census population and American Community Survey data. Most measures in this release are based on 2022 BRFSS data, while high blood pressure, high cholesterol, and cholesterol screening are based on 2021 data.</p>
+<p>The study area is Pennsylvania, and the primary unit of analysis is the census tract. Tracts without a positive population value are excluded. We use crude prevalence estimates, which reflect the burden in each tract but are not adjusted for differences in age structure. Tract estimates are linked to 2020 Census cartographic boundaries, and county summaries are calculated as population-weighted averages of tract values. These summaries are approximations rather than official CDC county estimates. Because the data are modeled, area-level, and cross-sectional, the results cannot support individual-level or causal conclusions.</p>
 <!-- IMPROVEMENT NOTES | MINOR CORRECTION
 Use CDC PLACES Census Tract Data, 2024 release (ai6z-tcin), not 2025. Source: https://data.cdc.gov/d/ai6z-tcin . Underlying BRFSS years are 2021 and 2022. Report actual tract count, county count, coverage, release, survey years and data retrieval date. Explain model-based crude prevalence; no observed mortality counts. Check cache completeness for all requested measures, not just 20 distinct measures; save a fixed raw snapshot for reproducibility.
 -->
@@ -193,6 +192,8 @@ Use CDC PLACES Census Tract Data, 2024 release (ai6z-tcin), not 2025. Source: ht
 </section>
 <section id="variable-selection-and-definitions" class="level2" data-number="2.2">
 <h2 data-number="2.2" class="anchored" data-anchor-id="variable-selection-and-definitions"><span class="header-section-number">2.2</span> Variable Selection and Definitions</h2>
+<p>Variables were selected to represent health outcomes, health behaviors, preventive service use, and healthcare access. Each is expressed as the estimated percentage of an eligible population in a census tract. Depression and diabetes prevalence among adults are the two response variables for the prediction analysis. Short sleep, defined as sleeping less than seven hours per night, is the primary predictor for the first research question. Other behavioral measures include current smoking, binge drinking, and physical inactivity.</p>
+<p>Preventive service measures include routine checkups, dental visits, cholesterol screening, mammography, and colorectal cancer screening. Eligible age and sex groups differ across services, so differences between their rates should be interpreted cautiously. Healthcare access is measured by the percentage of adults aged 18 to 64 without health insurance. Food insecurity, housing insecurity, and transportation barriers were considered but were not available for Pennsylvania in the extracted data. The analysis also lacks direct measures of income, education, and employment, so socioeconomic differences may confound the observed associations.</p>
 <!-- IMPROVEMENT NOTES | PARTIAL
 Keep metric_meta. Add a readable table of selected measures, response/predictor roles, units, eligible populations, survey years, missingness and availability. Check that DEPRESSION, DIABETES and the RQ2 predictor groups exist and have enough nonmissing values. Do not describe poverty or unemployment as measured unless verified; use available food/housing insecurity or transportation barriers as social-needs proxies. Distinguish OBESITY (health outcome in dictionary) from behaviors.
 -->
@@ -201,6 +202,8 @@ Keep metric_meta. Add a readable table of selected measures, response/predictor 
 </section>
 <section id="data-cleaning-and-transformation" class="level2" data-number="2.3">
 <h2 data-number="2.3" class="anchored" data-anchor-id="data-cleaning-and-transformation"><span class="header-section-number">2.3</span> Data Cleaning and Transformation</h2>
+<p>The data were restricted to Pennsylvania records reporting crude prevalence for the selected measures. Tract and county identifiers were standardized as 11-digit and 5-digit FIPS codes, and prevalence and population values were converted to numeric form. After checking that each tract had no more than one record per measure, we reshaped the data from long format, with one row per tract and measure, to wide format, with one row per tract and a separate column for each indicator.</p>
+<p>Each tract was assigned its adult population, with total population used when the adult count was unavailable. Tracts without a positive population value were removed. Missing health estimates were not imputed, and the regression and correlation analyses use the observations available for the variables involved. We also created a preventive-use index by standardizing each available preventive service measure and averaging the resulting scores. The index was calculated only for tracts with values for all included services, and higher scores indicate greater overall preventive service use.</p>
 <!-- IMPROVEMENT NOTES | MOSTLY IMPLEMENTED; ADD CHECKS
 Keep pivot_tracts(), geographic joins and audit_log. Validate unique tract IDs, PA FIPS, county-to-tract FIPS consistency, 0–100 prevalence, positive finite population and 67-county coverage; report unmatched shapes and missing values by indicator. Check duplicate keys and measure years; retain source footnotes. Preserve lower/upper CI fields from cdc_tbl before or alongside pivoting; calculate CI width, approximate SE = width/(2*1.96) and outcome-specific inverse-variance weights only for valid intervals. Distinguish adult population from all-age fallback and flag inconsistent population values. Do not drop all incomplete tracts globally. Export cleaned data and variable availability. Treat prev_idx as optional secondary analysis, with complete-case rules and scaling documented.
 -->
@@ -221,6 +224,8 @@ Keep pivot_tracts(), geographic joins and audit_log. Validate unique tract IDs, 
 </section>
 <section id="measurement-population-size-and-precision" class="level2" data-number="2.4">
 <h2 data-number="2.4" class="anchored" data-anchor-id="measurement-population-size-and-precision"><span class="header-section-number">2.4</span> Measurement, Population Size, and Precision</h2>
+<p>PLACES values are model-based estimates of prevalence, or the percentage of an eligible population with a given condition or behavior. They are not observed case counts, incidence rates, or mortality rates. Because the estimates rely on statistical models with shared demographic and geographic inputs, some associations between indicators may partly reflect how the estimates were constructed.</p>
+<p>Population weights are used in county summaries and the primary regression models so that more populous tracts contribute more to the results. We compare the primary sleep models with unweighted models and with models that exclude the smallest tenth of tracts by population. Adult population is only an approximate weight for measures limited to particular age or sex groups. It also does not directly measure the precision of an estimate. Our analysis treats the prevalence estimates as fixed values and does not incorporate their confidence intervals, so the reported uncertainty may understate the total uncertainty.</p>
 <!-- IMPROVEMENT NOTES | ADD ANALYSIS AND EXPLANATION
 Explain crude prevalence, denominators/eligible groups, estimated prevalence versus incidence or deaths/exposure, and shared model inputs. Adult population is a proxy weight, not a measure-specific survey denominator. CI-derived precision weights are approximate and do not address predictor uncertainty or all dependence. Do not fabricate counts or add Poisson offsets to prevalence. Tract age-adjusted values are not supplied by this source; discuss age confounding.
 -->
