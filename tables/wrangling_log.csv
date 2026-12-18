@@ -1,0 +1,7 @@
+step,n
+"Raw PLACES rows (PA, all downloaded measures)",85197
+Rows with CrdPrv,85197
+Tracts with population > 0,3408
+Tracts complete on SLEEP + all preventive services,3405
+Tracts matched to 2020 tract shapefile,3408
+Counties,67

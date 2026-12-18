@@ -1,0 +1,1485 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Group Members">
+
+<title>Investigating Health Disparities Across Pennsylvania</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="CDC-PLACES-STAT380-FINALQMD_files/libs/clipboard/clipboard.min.js"></script>
+<script src="CDC-PLACES-STAT380-FINALQMD_files/libs/quarto-html/quarto.js" type="module"></script>
+<script src="CDC-PLACES-STAT380-FINALQMD_files/libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="CDC-PLACES-STAT380-FINALQMD_files/libs/quarto-html/popper.min.js"></script>
+<script src="CDC-PLACES-STAT380-FINALQMD_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="CDC-PLACES-STAT380-FINALQMD_files/libs/quarto-html/anchor.min.js"></script>
+<link href="CDC-PLACES-STAT380-FINALQMD_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="CDC-PLACES-STAT380-FINALQMD_files/libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="CDC-PLACES-STAT380-FINALQMD_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="CDC-PLACES-STAT380-FINALQMD_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="CDC-PLACES-STAT380-FINALQMD_files/libs/bootstrap/bootstrap-215b371544c282197b31c8aa00ce3677.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+
+
+</head>
+
+<body class="quarto-light">
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+  <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#introduction-and-research-questions" id="toc-introduction-and-research-questions" class="nav-link active" data-scroll-target="#introduction-and-research-questions"><span class="header-section-number">1</span> Introduction and Research Questions</a>
+  <ul class="collapse">
+  <li><a href="#background-and-motivation" id="toc-background-and-motivation" class="nav-link" data-scroll-target="#background-and-motivation"><span class="header-section-number">1.1</span> Background and Motivation</a></li>
+  </ul></li>
+  <li><a href="#data-description-and-wrangling" id="toc-data-description-and-wrangling" class="nav-link" data-scroll-target="#data-description-and-wrangling"><span class="header-section-number">2</span> Data Description and Wrangling</a>
+  <ul class="collapse">
+  <li><a href="#data-source-and-study-population" id="toc-data-source-and-study-population" class="nav-link" data-scroll-target="#data-source-and-study-population"><span class="header-section-number">2.1</span> Data Source and Study Population</a></li>
+  <li><a href="#variable-selection-and-definitions" id="toc-variable-selection-and-definitions" class="nav-link" data-scroll-target="#variable-selection-and-definitions"><span class="header-section-number">2.2</span> Variable Selection and Definitions</a></li>
+  <li><a href="#data-cleaning-and-transformation" id="toc-data-cleaning-and-transformation" class="nav-link" data-scroll-target="#data-cleaning-and-transformation"><span class="header-section-number">2.3</span> Data Cleaning and Transformation</a></li>
+  <li><a href="#measurement-population-size-and-precision" id="toc-measurement-population-size-and-precision" class="nav-link" data-scroll-target="#measurement-population-size-and-precision"><span class="header-section-number">2.4</span> Measurement, Population Size, and Precision</a></li>
+  </ul></li>
+  <li><a href="#exploratory-data-analysis" id="toc-exploratory-data-analysis" class="nav-link" data-scroll-target="#exploratory-data-analysis"><span class="header-section-number">3</span> Exploratory Data Analysis</a>
+  <ul class="collapse">
+  <li><a href="#distribution-of-health-indicators" id="toc-distribution-of-health-indicators" class="nav-link" data-scroll-target="#distribution-of-health-indicators"><span class="header-section-number">3.1</span> Distribution of Health Indicators</a></li>
+  <li><a href="#geographic-patterns-across-pennsylvania" id="toc-geographic-patterns-across-pennsylvania" class="nav-link" data-scroll-target="#geographic-patterns-across-pennsylvania"><span class="header-section-number">3.2</span> Geographic Patterns Across Pennsylvania</a></li>
+  <li><a href="#relationships-between-health-indicators" id="toc-relationships-between-health-indicators" class="nav-link" data-scroll-target="#relationships-between-health-indicators"><span class="header-section-number">3.3</span> Relationships Between Health Indicators</a></li>
+  <li><a href="#population-size-and-reliability-of-estimates" id="toc-population-size-and-reliability-of-estimates" class="nav-link" data-scroll-target="#population-size-and-reliability-of-estimates"><span class="header-section-number">3.4</span> Population Size and Reliability of Estimates</a></li>
+  <li><a href="#summary-of-exploratory-findings" id="toc-summary-of-exploratory-findings" class="nav-link" data-scroll-target="#summary-of-exploratory-findings"><span class="header-section-number">3.5</span> Summary of Exploratory Findings</a></li>
+  </ul></li>
+  <li><a href="#research-question-1-insufficient-sleep-and-preventive-healthcare" id="toc-research-question-1-insufficient-sleep-and-preventive-healthcare" class="nav-link" data-scroll-target="#research-question-1-insufficient-sleep-and-preventive-healthcare"><span class="header-section-number">4</span> Research Question 1: Insufficient Sleep and Preventive Healthcare</a>
+  <ul class="collapse">
+  <li><a href="#response-and-predictor-selection" id="toc-response-and-predictor-selection" class="nav-link" data-scroll-target="#response-and-predictor-selection"><span class="header-section-number">4.1</span> Response and Predictor Selection</a></li>
+  <li><a href="#regression-models" id="toc-regression-models" class="nav-link" data-scroll-target="#regression-models"><span class="header-section-number">4.2</span> Regression Models</a></li>
+  <li><a href="#statistical-inference-and-model-comparison" id="toc-statistical-inference-and-model-comparison" class="nav-link" data-scroll-target="#statistical-inference-and-model-comparison"><span class="header-section-number">4.3</span> Statistical Inference and Model Comparison</a></li>
+  <li><a href="#model-diagnostics" id="toc-model-diagnostics" class="nav-link" data-scroll-target="#model-diagnostics"><span class="header-section-number">4.4</span> Model Diagnostics</a></li>
+  <li><a href="#weighted-sensitivity-analysis" id="toc-weighted-sensitivity-analysis" class="nav-link" data-scroll-target="#weighted-sensitivity-analysis"><span class="header-section-number">4.5</span> Weighted Sensitivity Analysis</a></li>
+  <li><a href="#rq1-findings" id="toc-rq1-findings" class="nav-link" data-scroll-target="#rq1-findings"><span class="header-section-number">4.6</span> RQ1 Findings</a></li>
+  </ul></li>
+  <li><a href="#research-question-2-explaining-and-predicting-adverse-health-outcomes" id="toc-research-question-2-explaining-and-predicting-adverse-health-outcomes" class="nav-link" data-scroll-target="#research-question-2-explaining-and-predicting-adverse-health-outcomes"><span class="header-section-number">5</span> Research Question 2: Explaining and Predicting Adverse Health Outcomes</a>
+  <ul class="collapse">
+  <li><a href="#health-outcomes-and-predictor-groups" id="toc-health-outcomes-and-predictor-groups" class="nav-link" data-scroll-target="#health-outcomes-and-predictor-groups"><span class="header-section-number">5.1</span> Health Outcomes and Predictor Groups</a></li>
+  <li><a href="#model-development" id="toc-model-development" class="nav-link" data-scroll-target="#model-development"><span class="header-section-number">5.2</span> Model Development</a></li>
+  <li><a href="#cross-validation-and-model-evaluation" id="toc-cross-validation-and-model-evaluation" class="nav-link" data-scroll-target="#cross-validation-and-model-evaluation"><span class="header-section-number">5.3</span> Cross-Validation and Model Evaluation</a></li>
+  <li><a href="#predictor-and-predictor-group-contributions" id="toc-predictor-and-predictor-group-contributions" class="nav-link" data-scroll-target="#predictor-and-predictor-group-contributions"><span class="header-section-number">5.4</span> Predictor and Predictor-Group Contributions</a></li>
+  <li><a href="#model-diagnostics-and-sensitivity-analysis" id="toc-model-diagnostics-and-sensitivity-analysis" class="nav-link" data-scroll-target="#model-diagnostics-and-sensitivity-analysis"><span class="header-section-number">5.5</span> Model Diagnostics and Sensitivity Analysis</a></li>
+  <li><a href="#rq2-findings" id="toc-rq2-findings" class="nav-link" data-scroll-target="#rq2-findings"><span class="header-section-number">5.6</span> RQ2 Findings</a></li>
+  </ul></li>
+  <li><a href="#research-question-3-geographic-disparities-in-preventive-healthcare" id="toc-research-question-3-geographic-disparities-in-preventive-healthcare" class="nav-link" data-scroll-target="#research-question-3-geographic-disparities-in-preventive-healthcare"><span class="header-section-number">6</span> Research Question 3: Geographic Disparities in Preventive Healthcare</a>
+  <ul class="collapse">
+  <li><a href="#preventive-service-comparisons" id="toc-preventive-service-comparisons" class="nav-link" data-scroll-target="#preventive-service-comparisons"><span class="header-section-number">6.1</span> Preventive Service Comparisons</a></li>
+  <li><a href="#disparity-metrics-and-ranking-sensitivity" id="toc-disparity-metrics-and-ranking-sensitivity" class="nav-link" data-scroll-target="#disparity-metrics-and-ranking-sensitivity"><span class="header-section-number">6.2</span> Disparity Metrics and Ranking Sensitivity</a></li>
+  <li><a href="#outcome-specific-county-comparisons" id="toc-outcome-specific-county-comparisons" class="nav-link" data-scroll-target="#outcome-specific-county-comparisons"><span class="header-section-number">6.3</span> Outcome-Specific County Comparisons</a></li>
+  <li><a href="#observed-versus-predicted-utilization" id="toc-observed-versus-predicted-utilization" class="nav-link" data-scroll-target="#observed-versus-predicted-utilization"><span class="header-section-number">6.4</span> Observed Versus Predicted Utilization</a></li>
+  <li><a href="#rq3-findings-and-public-health-priorities" id="toc-rq3-findings-and-public-health-priorities" class="nav-link" data-scroll-target="#rq3-findings-and-public-health-priorities"><span class="header-section-number">6.5</span> RQ3 Findings and Public Health Priorities</a></li>
+  </ul></li>
+  <li><a href="#discussion-and-limitations" id="toc-discussion-and-limitations" class="nav-link" data-scroll-target="#discussion-and-limitations"><span class="header-section-number">7</span> Discussion and Limitations</a>
+  <ul class="collapse">
+  <li><a href="#summary-and-practical-implications" id="toc-summary-and-practical-implications" class="nav-link" data-scroll-target="#summary-and-practical-implications"><span class="header-section-number">7.1</span> Summary and Practical Implications</a></li>
+  <li><a href="#limitations" id="toc-limitations" class="nav-link" data-scroll-target="#limitations"><span class="header-section-number">7.2</span> Limitations</a></li>
+  <li><a href="#future-research" id="toc-future-research" class="nav-link" data-scroll-target="#future-research"><span class="header-section-number">7.3</span> Future Research</a></li>
+  </ul></li>
+  <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion"><span class="header-section-number">8</span> Conclusion</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references"><span class="header-section-number">9</span> References</a></li>
+  <li><a href="#appendix-response-to-peer-and-instructor-feedback" id="toc-appendix-response-to-peer-and-instructor-feedback" class="nav-link" data-scroll-target="#appendix-response-to-peer-and-instructor-feedback"><span class="header-section-number">10</span> Appendix: Response to Peer and Instructor Feedback</a></li>
+  <li><a href="#appendix-supplementary-results" id="toc-appendix-supplementary-results" class="nav-link" data-scroll-target="#appendix-supplementary-results"><span class="header-section-number">11</span> Appendix: Supplementary Results</a>
+  <ul class="collapse">
+  <li><a href="#optional-composite-county-rankings" id="toc-optional-composite-county-rankings" class="nav-link" data-scroll-target="#optional-composite-county-rankings"><span class="header-section-number">11.1</span> Optional Composite County Rankings</a></li>
+  </ul></li>
+  </ul>
+<div class="quarto-alternate-formats"><h2>Other Formats</h2><ul><li><a href="CDC-PLACES-STAT380-FINALQMD.pdf"><i class="bi bi-file-pdf"></i>PDF</a></li></ul></div></nav>
+</div>
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Investigating Health Disparities Across Pennsylvania</h1>
+<p class="subtitle lead">Health Behaviors, Preventive Healthcare, and Healthcare Accessibility</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Group Members </p>
+          </div>
+  </div>
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<!-- SETUP | KEEP / VERIFY
+Keep existing seed and libraries. Document R/package versions; verify API and shapefile downloads, and cache a fixed raw snapshot. Add package dependencies only as used. During development show warnings to catch problems; suppress them in final report only after checking. This annotated file is a development plan, not a completed analysis.
+-->
+<section id="introduction-and-research-questions" class="level1" data-number="1">
+<h1 data-number="1"><span class="header-section-number">1</span> Introduction and Research Questions</h1>
+<p>Healthcare usage widely varies across Pennsylvania counties whether it is the outcomes themselves, preventive healthcare utilization or accessibility. It is essential to understand the barriers and healthcare risks some communities may experience, which can be navigated from the geographic disparities. The data that this report uses is the CDC Places which examines the health indicators at the census tract level while explaining the geographic disparities at the county level. In order to fully interpret the geographic health trends, our primary objective is the look further into how the health behaviors, preventive healthcare utilization, along with the socioeconomic conditions to determine their associations with the different outcomes. The following report applies an extensive EDA that looks into applying regression modelling techniques along with forecasting techniques in order to identify the essential information that gives us meaningful insights that help explain the disparities among the communities. The findings may help identify which counties need more investigation and help from public health organizations. The data is primarily served as observational, and should be represented as associations among the output rather than be interpreted as causal effects.</p>
+<section id="background-and-motivation" class="level2" data-number="1.1">
+<h2 data-number="1.1" class="anchored" data-anchor-id="background-and-motivation"><span class="header-section-number">1.1</span> Background and Motivation</h2>
+<p>Health and access to care can differ considerably from one community to another. These differences matter because chronic conditions such as depression and diabetes affect quality of life and place demands on individuals, families, and healthcare systems. Preventive services, including routine checkups, dental visits, and screenings, create opportunities to identify health concerns early and manage risks before they become more serious. Factors such as insurance coverage, transportation, and financial circumstances may affect whether people can use these services.</p>
+<p>Pennsylvania includes densely populated cities, suburbs, small towns, and rural areas, so statewide averages can hide important local differences. The CDC PLACES program provides small-area estimates that make it possible to examine health indicators across census tracts and summarize patterns by county. These estimates can reveal variation that would be difficult to see using statewide data alone.</p>
+<p>This study examines how health behaviors, preventive service use, and healthcare access are associated with health differences across Pennsylvania. Particular attention is given to insufficient sleep, which may be related to both health outcomes and the use of preventive care. By identifying geographic disparities and communities with unusually low service use, the analysis may help public health organizations decide where further investigation or outreach is needed. The findings describe community-level patterns and are not intended to establish causes or evaluate specific programs.</p>
+<!-- IMPROVEMENT NOTES | WRITING REQUIRED
+Explain why geographic differences in prevention and health matter. Use census tracts as the analytical unit and counties for summaries. Do not claim individual-level or causal effects.
+-->
+<!-- Introduce the public health problem, explain why county-level disparities in Pennsylvania matter, and establish the motivation and objectives of the analysis. -->
+<pre><code>
+## Research Questions
+
+```{=html}
+&lt;!-- IMPROVEMENT NOTES | KEEP / REFINE
+Keep the three revised questions. RQ1 is inference about associations; RQ2 is prediction of depression and diabetes prevalence in held-out counties; RQ3 is descriptive disparities plus model-based screening for unexpectedly low utilization. Say social needs rather than income/employment unless those variables are actually added.
+--&gt;</code></pre>
+<!-- State the three research questions and distinguish the descriptive, inferential, and predictive objectives. Explain why each question is meaningful. -->
+<ol type="1">
+<li>To what extent is insufficient sleep associated with preventive healthcare utilization after accounting for healthcare access and socioeconomic conditions?</li>
+<li>Which health behaviors, preventive healthcare practices, and healthcare-access factors are most informative for explaining and predicting adverse health outcomes across Pennsylvania census tracts?</li>
+<li>Which preventive healthcare services exhibit the greatest geographic disparities, and which counties have particularly low utilization relative to their measured characteristics?</li>
+</ol>
+</section>
+</section>
+<section id="data-description-and-wrangling" class="level1" data-number="2">
+<h1 data-number="2"><span class="header-section-number">2</span> Data Description and Wrangling</h1>
+<!-- IMPROVEMENT NOTES | MOSTLY IMPLEMENTED
+Retain acquisition and reshaping. Add missingness, geographic and value validation, confidence intervals and a final analysis-ready data summary. Keep one consistent data source and unit throughout.
+-->
+<!-- Describe the data source, unit of observation, variables, cleaning decisions, and limitations of the measurements. Make the analysis reproducible. -->
+<p>We analyzed the health estimates for Pennsylvania from the Centers for Disease Control and Prevention (CDC) PLACES program, specifically the 2024 release. Data are queried from data.cdc.gov, by filtering by stateabbr = “PA”. Because this release gives raw data, there is no modifications such as age-adjusted rates, so data and analysis may reflect demographic differences such as age across Pennsylvania. Geographic boundaries for analyzing counties are obtained from the tigris package, which utilizes 2020 U.S. Census data.</p>
+<p>Thirty PLACES measures were mapped to five related areas, and measures absent from the 2024 Pennsylvania release (such as social-need indicators FOODINSECU, HOUSINSECU, and LACKTRPT) are mentioned and do not affect the overall data analysis.</p>
+<section id="data-source-and-study-population" class="level2" data-number="2.1">
+<h2 data-number="2.1" class="anchored" data-anchor-id="data-source-and-study-population"><span class="header-section-number">2.1</span> Data Source and Study Population</h2>
+<p>This study uses census tract data from the 2024 release of the Centers for Disease Control and Prevention (CDC) PLACES program (dataset ID ai6z-tcin), accessed through data.cdc.gov. PLACES provides model-based small-area estimates derived from the Behavioral Risk Factor Surveillance System (BRFSS), combined with Census population and American Community Survey data. Most measures in this release are based on 2022 BRFSS data, while high blood pressure, high cholesterol, and cholesterol screening are based on 2021 data.</p>
+<p>The study area is Pennsylvania, and the primary unit of analysis is the census tract. Tracts without a positive population value are excluded. We use crude prevalence estimates, which reflect the burden in each tract but are not adjusted for differences in age structure. Tract estimates are linked to 2020 Census cartographic boundaries, and county summaries are calculated as population-weighted averages of tract values. These summaries are approximations rather than official CDC county estimates. Because the data are modeled, area-level, and cross-sectional, the results cannot support individual-level or causal conclusions.</p>
+<!-- IMPROVEMENT NOTES | MINOR CORRECTION
+Use CDC PLACES Census Tract Data, 2024 release (ai6z-tcin), not 2025. Source: https://data.cdc.gov/d/ai6z-tcin . Underlying BRFSS years are 2021 and 2022. Report actual tract count, county count, coverage, release, survey years and data retrieval date. Explain model-based crude prevalence; no observed mortality counts. Check cache completeness for all requested measures, not just 20 distinct measures; save a fixed raw snapshot for reproducibility.
+-->
+<!-- Describe the CDC PLACES 2024 release, filter to Pennsylvania, identify census tracts as the primary observations, verify county coverage, identify the underlying survey years and eligible populations, and define the geographic scope. -->
+</section>
+<section id="variable-selection-and-definitions" class="level2" data-number="2.2">
+<h2 data-number="2.2" class="anchored" data-anchor-id="variable-selection-and-definitions"><span class="header-section-number">2.2</span> Variable Selection and Definitions</h2>
+<p>Variables were selected to represent health outcomes, health behaviors, preventive service use, and healthcare access. Each is expressed as the estimated percentage of an eligible population in a census tract. Depression and diabetes prevalence among adults are the two response variables for the prediction analysis. Short sleep, defined as sleeping less than seven hours per night, is the primary predictor for the first research question. Other behavioral measures include current smoking, binge drinking, and physical inactivity.</p>
+<p>Preventive service measures include routine checkups, dental visits, cholesterol screening, mammography, and colorectal cancer screening. Eligible age and sex groups differ across services, so differences between their rates should be interpreted cautiously. Healthcare access is measured by the percentage of adults aged 18 to 64 without health insurance. Food insecurity, housing insecurity, and transportation barriers were considered but were not available for Pennsylvania in the extracted data. The analysis also lacks direct measures of income, education, and employment, so socioeconomic differences may confound the observed associations.</p>
+<!-- IMPROVEMENT NOTES | PARTIAL
+Keep metric_meta. Add a readable table of selected measures, response/predictor roles, units, eligible populations, survey years, missingness and availability. Check that DEPRESSION, DIABETES and the RQ2 predictor groups exist and have enough nonmissing values. Do not describe poverty or unemployment as measured unless verified; use available food/housing insecurity or transportation barriers as social-needs proxies. Distinguish OBESITY (health outcome in dictionary) from behaviors.
+-->
+<!-- Provide a variable summary table grouped by health outcomes, health behaviors, preventive care, healthcare access, and socioeconomic conditions. Confirm actual availability and missingness before selecting predictors. -->
+<!-- The indicator dictionary is defined in the hidden indicator-dictionary chunk. Confirm actual availability before describing measures. -->
+</section>
+<section id="data-cleaning-and-transformation" class="level2" data-number="2.3">
+<h2 data-number="2.3" class="anchored" data-anchor-id="data-cleaning-and-transformation"><span class="header-section-number">2.3</span> Data Cleaning and Transformation</h2>
+<p>The data were restricted to Pennsylvania records reporting crude prevalence for the selected measures. Tract and county identifiers were standardized as 11-digit and 5-digit FIPS codes, and prevalence and population values were converted to numeric form. After checking that each tract had no more than one record per measure, we reshaped the data from long format, with one row per tract and measure, to wide format, with one row per tract and a separate column for each indicator.</p>
+<p>Each tract was assigned its adult population, with total population used when the adult count was unavailable. Tracts without a positive population value were removed. Missing health estimates were not imputed, and the regression and correlation analyses use the observations available for the variables involved. We also created a preventive-use index by standardizing each available preventive service measure and averaging the resulting scores. The index was calculated only for tracts with values for all included services, and higher scores indicate greater overall preventive service use.</p>
+<!-- IMPROVEMENT NOTES | MOSTLY IMPLEMENTED; ADD CHECKS
+Keep pivot_tracts(), geographic joins and audit_log. Validate unique tract IDs, PA FIPS, county-to-tract FIPS consistency, 0–100 prevalence, positive finite population and 67-county coverage; report unmatched shapes and missing values by indicator. Check duplicate keys and measure years; retain source footnotes. Preserve lower/upper CI fields from cdc_tbl before or alongside pivoting; calculate CI width, approximate SE = width/(2*1.96) and outcome-specific inverse-variance weights only for valid intervals. Distinguish adult population from all-age fallback and flag inconsistent population values. Do not drop all incomplete tracts globally. Export cleaned data and variable availability. Treat prev_idx as optional secondary analysis, with complete-case rules and scaling documented.
+-->
+<!-- Check duplicates, missing values, variable types and units. The existing code selects crude prevalence and extracts population information. TODO: verify eligibility-specific denominators and extract confidence intervals if available; use age-adjusted estimates only where supported. Document any exclusions. -->
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 6 × 2
+  step                                                   n
+  &lt;chr&gt;                                              &lt;int&gt;
+1 Raw PLACES rows (PA, all downloaded measures)      85197
+2 Rows with CrdPrv                                   85197
+3 Tracts with population &gt; 0                          3408
+4 Tracts complete on SLEEP + all preventive services  3405
+5 Tracts matched to 2020 tract shapefile              3408
+6 Counties                                              67</code></pre>
+</div>
+</div>
+</section>
+<section id="measurement-population-size-and-precision" class="level2" data-number="2.4">
+<h2 data-number="2.4" class="anchored" data-anchor-id="measurement-population-size-and-precision"><span class="header-section-number">2.4</span> Measurement, Population Size, and Precision</h2>
+<p>PLACES values are model-based estimates of prevalence, or the percentage of an eligible population with a given condition or behavior. They are not observed case counts, incidence rates, or mortality rates. Because the estimates rely on statistical models with shared demographic and geographic inputs, some associations between indicators may partly reflect how the estimates were constructed.</p>
+<p>Population weights are used in county summaries and the primary regression models so that more populous tracts contribute more to the results. We compare the primary sleep models with unweighted models and with models that exclude the smallest tenth of tracts by population. Adult population is only an approximate weight for measures limited to particular age or sex groups. It also does not directly measure the precision of an estimate. Our analysis treats the prevalence estimates as fixed values and does not incorporate their confidence intervals, so the reported uncertainty may understate the total uncertainty.</p>
+<!-- IMPROVEMENT NOTES | ADD ANALYSIS AND EXPLANATION
+Explain crude prevalence, denominators/eligible groups, estimated prevalence versus incidence or deaths/exposure, and shared model inputs. Adult population is a proxy weight, not a measure-specific survey denominator. CI-derived precision weights are approximate and do not address predictor uncertainty or all dependence. Do not fabricate counts or add Poisson offsets to prevalence. Tract age-adjusted values are not supplied by this source; discuss age confounding.
+-->
+<!-- Explain model-based prevalence estimates, differences in eligible populations, and the distinction between prevalence and mortality. Describe population weights and approximate inverse-variance weights derived from confidence intervals; do not treat estimated prevalence as observed event counts. -->
+</section>
+</section>
+<section id="exploratory-data-analysis" class="level1" data-number="3">
+<h1 data-number="3"><span class="header-section-number">3</span> Exploratory Data Analysis</h1>
+<!-- IMPROVEMENT NOTES | PARTIAL; EXPAND
+Use a focused set of distributions, maps, correlations and precision plots that lead into the three questions. Keep exploratory and confirmatory interpretations separate.
+-->
+<!-- Explore distributions, geographic variation, relationships between variables, and estimate reliability. Connect each finding to the subsequent research questions. -->
+<section id="distribution-of-health-indicators" class="level2" data-number="3.1">
+<h2 data-number="3.1" class="anchored" data-anchor-id="distribution-of-health-indicators"><span class="header-section-number">3.1</span> Distribution of Health Indicators</h2>
+<!-- IMPROVEMENT NOTES | ADD CODE
+Create a summary table (n, missing, mean, SD, median, IQR, min, max) for SLEEP, ACCESS2, CHECKUP, DENTAL, DEPRESSION, DIABETES and selected predictors. Add faceted histograms or boxplots; compare skew, variability and unusual tracts. Report whether summaries are tract-weighted or population-weighted.
+-->
+<!-- Use descriptive statistics, histograms, and boxplots to examine selected indicators, variability, skewness, and potential outliers. -->
+<!-- TODO: Add overall summary statistics and distribution plots for sleep, depression, diabetes and insurance. Existing preventive-service distributions are under RQ3. -->
+</section>
+<section id="geographic-patterns-across-pennsylvania" class="level2" data-number="3.2">
+<h2 data-number="3.2" class="anchored" data-anchor-id="geographic-patterns-across-pennsylvania"><span class="header-section-number">3.2</span> Geographic Patterns Across Pennsylvania</h2>
+<!-- IMPROVEMENT NOTES | ADD CODE
+Use tract_poly and county_poly already loaded. Map SLEEP, CHECKUP or DENTAL, ACCESS2, DEPRESSION and DIABETES in a compact faceted figure. Show missing tracts distinctly and verify join coverage. County summaries from weighted tracts are approximations, not official county estimates. Do not infer urban/rural status without a verified classification.
+-->
+<!-- Use county choropleth maps or county-level plots to visualize insufficient sleep, depression, diabetes, insurance coverage, and selected preventive services. Discuss notable geographic patterns without implying causation. -->
+<!-- TODO: Add maps of individual indicators. Existing tract service map is in RQ3; optional composite county map is in supplementary results. -->
+</section>
+<section id="relationships-between-health-indicators" class="level2" data-number="3.3">
+<h2 data-number="3.3" class="anchored" data-anchor-id="relationships-between-health-indicators"><span class="header-section-number">3.3</span> Relationships Between Health Indicators</h2>
+<!-- IMPROVEMENT NOTES | PARTIAL
+Keep sleep correlation matrix, quartiles and faceted scatterplots. Add a heatmap covering selected outcomes, behavior, prevention and access/social-needs predictors; add focused plots of SLEEP versus depression, inactivity versus diabetes, and insurance versus checkups. Include sample sizes for pairwise correlations; compare Pearson or Spearman where warranted. Label the current scatterplot as unweighted; use it to motivate adjustment rather than claim significance.
+-->
+<!-- Use a correlation heatmap and targeted scatterplots to investigate associations between behaviors, preventive care, access, socioeconomic conditions, and outcomes. Identify potential confounders and correlated predictors. -->
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>      SLEEP CHECKUP DENTAL CHOLSCREEN MAMMOUSE COLON_SCREEN prev_idx
+SLEEP     1    0.02  -0.86      -0.49    -0.49        -0.71    -0.63</code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>        SLEEP ACCESS2
+SLEEP    1.00    0.69
+ACCESS2  0.69    1.00</code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 4 × 8
+  sleep_q n_tracts mean_sleep CHECKUP DENTAL CHOLSCREEN MAMMOUSE COLON_SCREEN
+    &lt;int&gt;    &lt;int&gt;      &lt;dbl&gt;   &lt;dbl&gt;  &lt;dbl&gt;      &lt;dbl&gt;    &lt;dbl&gt;        &lt;dbl&gt;
+1       1      852       33.0    79.1   72.4       88.0     80.3         71.4
+2       2      852       36.5    79.0   67.1       86.5     78.2         69.1
+3       3      852       38.9    78.5   62.8       84.2     76.5         66.8
+4       4      852       44.7    78.7   52.3       81.6     75.7         61.7</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-sleep-prevention-scatter" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-sleep-prevention-scatter-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="CDC-PLACES-STAT380-FINALQMD_files/figure-html/fig-sleep-prevention-scatter-1.png" class="img-fluid figure-img" width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-sleep-prevention-scatter-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Short sleep and preventive-service utilization across Pennsylvania census tracts.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="population-size-and-reliability-of-estimates" class="level2" data-number="3.4">
+<h2 data-number="3.4" class="anchored" data-anchor-id="population-size-and-reliability-of-estimates"><span class="header-section-number">3.4</span> Population Size and Reliability of Estimates</h2>
+<!-- IMPROVEMENT NOTES | ADD CODE
+After retaining confidence intervals, plot log population versus CI width for several selected measures, and summarize width by population quartile. Compare coverage and precision, not just point estimates. Explain that larger populations do not guarantee higher precision.
+-->
+<!-- Plot population size against confidence interval width for selected outcomes. Assess whether estimates for smaller counties are less precise and motivate weighted sensitivity analyses. -->
+</section>
+<section id="summary-of-exploratory-findings" class="level2" data-number="3.5">
+<h2 data-number="3.5" class="anchored" data-anchor-id="summary-of-exploratory-findings"><span class="header-section-number">3.5</span> Summary of Exploratory Findings</h2>
+<!-- IMPROVEMENT NOTES | WRITING REQUIRED
+Summarize 3–4 actual findings that motivate predictors, geographic grouping, weighting and diagnostic checks. Discuss unexpected patterns rather than repeat every figure.
+-->
+<!-- Summarize the most meaningful patterns and explain how they inform predictor selection, model specifications, and subsequent analyses. -->
+</section>
+</section>
+<section id="research-question-1-insufficient-sleep-and-preventive-healthcare" class="level1" data-number="4">
+<h1 data-number="4"><span class="header-section-number">4</span> Research Question 1: Insufficient Sleep and Preventive Healthcare</h1>
+<p>This section examines whether census tracts with more insufficient sleep also have different levels of preventive service use.</p>
+<section id="response-and-predictor-selection" class="level2" data-number="4.1">
+<h2 data-number="4.1" class="anchored" data-anchor-id="response-and-predictor-selection"><span class="header-section-number">4.1</span> Response and Predictor Selection</h2>
+<p>The primary predictor is the estimated percentage of adults sleeping less than seven hours per night. Routine checkups and dental visits are the main outcomes. Other preventive services and the preventive-use index are secondary outcomes. The main adjusted model accounts for lack of health insurance and for differences between counties. A further model adds health behaviors, which could be either confounders or part of the pathway linking sleep to preventive care.</p>
+</section>
+<section id="regression-models" class="level2" data-number="4.2">
+<h2 data-number="4.2" class="anchored" data-anchor-id="regression-models"><span class="header-section-number">4.2</span> Regression Models</h2>
+<p>For each outcome, we fit four population-weighted linear regression models: (M1) sleep only, (M2) sleep with county fixed effects, (M3) M2 plus healthcare access, and (M4) M3 plus health behaviors. All four use the same tracts for a given outcome. Standard errors are clustered by county, and Holm’s method adjusts the p-values across preventive services within each model.</p>
+</section>
+<section id="statistical-inference-and-model-comparison" class="level2" data-number="4.3">
+<h2 data-number="4.3" class="anchored" data-anchor-id="statistical-inference-and-model-comparison"><span class="header-section-number">4.3</span> Statistical Inference and Model Comparison</h2>
+<p><a href="#tbl-q1-main" class="quarto-xref">Table&nbsp;1</a> reports the change in each outcome associated with a 5 percentage-point increase in insufficient sleep. Changes are in percentage points, except for the preventive-use index, which is in standardized units.</p>
+<div class="cell">
+<div id="tbl-q1-main" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-q1-main-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: Main adjusted model (M3): change per 5-point increase in insufficient sleep.
+</figcaption>
+<div aria-describedby="tbl-q1-main-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="cell caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 28%">
+<col style="width: 6%">
+<col style="width: 8%">
+<col style="width: 6%">
+<col style="width: 10%">
+<col style="width: 11%">
+<col style="width: 7%">
+<col style="width: 6%">
+<col style="width: 14%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Outcome</th>
+<th style="text-align: right;">Tracts</th>
+<th style="text-align: right;">Counties</th>
+<th style="text-align: right;">Change</th>
+<th style="text-align: right;">95% CI low</th>
+<th style="text-align: right;">95% CI high</th>
+<th style="text-align: left;">p-value</th>
+<th style="text-align: left;">Holm p</th>
+<th style="text-align: right;">Adj. R-squared</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Annual checkup</td>
+<td style="text-align: right;">3408</td>
+<td style="text-align: right;">67</td>
+<td style="text-align: right;">0.640</td>
+<td style="text-align: right;">-0.815</td>
+<td style="text-align: right;">2.096</td>
+<td style="text-align: left;">0.3831</td>
+<td style="text-align: left;">0.7661</td>
+<td style="text-align: right;">0.204</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Dental visit</td>
+<td style="text-align: right;">3408</td>
+<td style="text-align: right;">67</td>
+<td style="text-align: right;">-6.476</td>
+<td style="text-align: right;">-7.273</td>
+<td style="text-align: right;">-5.679</td>
+<td style="text-align: left;">&lt;0.001</td>
+<td style="text-align: left;">&lt;0.001</td>
+<td style="text-align: right;">0.932</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Cholesterol screening</td>
+<td style="text-align: right;">3408</td>
+<td style="text-align: right;">67</td>
+<td style="text-align: right;">-1.393</td>
+<td style="text-align: right;">-2.633</td>
+<td style="text-align: right;">-0.154</td>
+<td style="text-align: left;">0.0281</td>
+<td style="text-align: left;">0.0844</td>
+<td style="text-align: right;">0.400</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Mammography</td>
+<td style="text-align: right;">3405</td>
+<td style="text-align: right;">67</td>
+<td style="text-align: right;">-0.352</td>
+<td style="text-align: right;">-1.167</td>
+<td style="text-align: right;">0.462</td>
+<td style="text-align: left;">0.3907</td>
+<td style="text-align: left;">0.7661</td>
+<td style="text-align: right;">0.618</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Colorectal screening</td>
+<td style="text-align: right;">3408</td>
+<td style="text-align: right;">67</td>
+<td style="text-align: right;">-1.827</td>
+<td style="text-align: right;">-2.911</td>
+<td style="text-align: right;">-0.742</td>
+<td style="text-align: left;">0.0013</td>
+<td style="text-align: left;">0.0052</td>
+<td style="text-align: right;">0.789</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Preventive-use index (mean z)</td>
+<td style="text-align: right;">3405</td>
+<td style="text-align: right;">67</td>
+<td style="text-align: right;">-0.231</td>
+<td style="text-align: right;">-0.505</td>
+<td style="text-align: right;">0.042</td>
+<td style="text-align: left;">0.0956</td>
+<td style="text-align: left;"></td>
+<td style="text-align: right;">0.674</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p><a href="#fig-q1-models" class="quarto-xref">Figure&nbsp;2</a> shows how the sleep association changes as adjustments are added.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-q1-models" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-q1-models-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="CDC-PLACES-STAT380-FINALQMD_files/figure-html/fig-q1-models-1.png" class="img-fluid figure-img" width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-q1-models-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: Change per 5-point increase in insufficient sleep across models, with county-clustered 95% confidence intervals.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="model-diagnostics" class="level2" data-number="4.4">
+<h2 data-number="4.4" class="anchored" data-anchor-id="model-diagnostics"><span class="header-section-number">4.4</span> Model Diagnostics</h2>
+<p>We check the main model for nonlinearity, unequal residual variance, departures from normality, collinearity, influential counties, and spatial clustering.</p>
+<div class="cell">
+<div id="tbl-q1-diagnostics" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-q1-diagnostics-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2: Diagnostics for the main model (M3).
+</figcaption>
+<div aria-describedby="tbl-q1-diagnostics-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="cell caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 22%">
+<col style="width: 8%">
+<col style="width: 8%">
+<col style="width: 15%">
+<col style="width: 15%">
+<col style="width: 15%">
+<col style="width: 7%">
+<col style="width: 5%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Outcome</th>
+<th style="text-align: right;">Largest VIF</th>
+<th style="text-align: left;">Curvature p</th>
+<th style="text-align: right;">Leave-county-out min</th>
+<th style="text-align: right;">Leave-county-out max</th>
+<th style="text-align: right;">Fitted outside 0-100</th>
+<th style="text-align: right;">Moran’s I</th>
+<th style="text-align: left;">Moran p</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Annual checkup</td>
+<td style="text-align: right;">2.023</td>
+<td style="text-align: left;">&lt;0.001</td>
+<td style="text-align: right;">-0.582</td>
+<td style="text-align: right;">0.753</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.374</td>
+<td style="text-align: left;">&lt;0.001</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Dental visit</td>
+<td style="text-align: right;">2.023</td>
+<td style="text-align: left;">&lt;0.001</td>
+<td style="text-align: right;">-7.028</td>
+<td style="text-align: right;">-6.331</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.284</td>
+<td style="text-align: left;">&lt;0.001</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Cholesterol screening</td>
+<td style="text-align: right;">2.023</td>
+<td style="text-align: left;">&lt;0.001</td>
+<td style="text-align: right;">-2.374</td>
+<td style="text-align: right;">-1.299</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.405</td>
+<td style="text-align: left;">&lt;0.001</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Mammography</td>
+<td style="text-align: right;">2.015</td>
+<td style="text-align: left;">&lt;0.001</td>
+<td style="text-align: right;">-1.038</td>
+<td style="text-align: right;">-0.235</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.263</td>
+<td style="text-align: left;">&lt;0.001</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Colorectal screening</td>
+<td style="text-align: right;">2.023</td>
+<td style="text-align: left;">&lt;0.001</td>
+<td style="text-align: right;">-2.783</td>
+<td style="text-align: right;">-1.728</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.254</td>
+<td style="text-align: left;">&lt;0.001</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Preventive-use index (mean z)</td>
+<td style="text-align: right;">2.015</td>
+<td style="text-align: left;">&lt;0.001</td>
+<td style="text-align: right;">-0.463</td>
+<td style="text-align: right;">-0.210</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">0.426</td>
+<td style="text-align: left;">&lt;0.001</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-q1-residuals" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-q1-residuals-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="CDC-PLACES-STAT380-FINALQMD_files/figure-html/fig-q1-residuals-1.png" class="img-fluid figure-img" width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-q1-residuals-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: Residuals versus fitted values for the main model.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-q1-qq" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-q1-qq-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="CDC-PLACES-STAT380-FINALQMD_files/figure-html/fig-q1-qq-1.png" class="img-fluid figure-img" width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-q1-qq-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4: Normal Q-Q plots of weighted, standardized residuals.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="weighted-sensitivity-analysis" class="level2" data-number="4.5">
+<h2 data-number="4.5" class="anchored" data-anchor-id="weighted-sensitivity-analysis"><span class="header-section-number">4.5</span> Weighted Sensitivity Analysis</h2>
+<p>We refit the main model without weights, without the smallest tenth of tracts by population, and with approximate inverse-variance weights derived from the PLACES confidence intervals. The last approach gives more weight to more precise estimates and is not applied to the preventive-use index, which has no published interval.</p>
+<div class="cell">
+<div id="tbl-q1-sensitivity" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-q1-sensitivity-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;3: Sensitivity of the main model: change per 5-point increase in insufficient sleep.
+</figcaption>
+<div aria-describedby="tbl-q1-sensitivity-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="cell caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 35%">
+<col style="width: 21%">
+<col style="width: 8%">
+<col style="width: 8%">
+<col style="width: 12%">
+<col style="width: 14%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Outcome</th>
+<th style="text-align: left;">Approach</th>
+<th style="text-align: right;">Tracts</th>
+<th style="text-align: right;">Change</th>
+<th style="text-align: right;">95% CI low</th>
+<th style="text-align: right;">95% CI high</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Annual checkup</td>
+<td style="text-align: left;">Population</td>
+<td style="text-align: right;">3408</td>
+<td style="text-align: right;">0.640</td>
+<td style="text-align: right;">-0.815</td>
+<td style="text-align: right;">2.096</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Annual checkup</td>
+<td style="text-align: left;">Unweighted</td>
+<td style="text-align: right;">3408</td>
+<td style="text-align: right;">0.690</td>
+<td style="text-align: right;">-0.503</td>
+<td style="text-align: right;">1.883</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Annual checkup</td>
+<td style="text-align: left;">Drop smallest 10%</td>
+<td style="text-align: right;">3068</td>
+<td style="text-align: right;">0.589</td>
+<td style="text-align: right;">-1.013</td>
+<td style="text-align: right;">2.192</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Annual checkup</td>
+<td style="text-align: left;">Inverse variance</td>
+<td style="text-align: right;">3408</td>
+<td style="text-align: right;">0.842</td>
+<td style="text-align: right;">-0.149</td>
+<td style="text-align: right;">1.833</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Dental visit</td>
+<td style="text-align: left;">Population</td>
+<td style="text-align: right;">3408</td>
+<td style="text-align: right;">-6.476</td>
+<td style="text-align: right;">-7.273</td>
+<td style="text-align: right;">-5.679</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Dental visit</td>
+<td style="text-align: left;">Unweighted</td>
+<td style="text-align: right;">3408</td>
+<td style="text-align: right;">-6.523</td>
+<td style="text-align: right;">-7.285</td>
+<td style="text-align: right;">-5.762</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Dental visit</td>
+<td style="text-align: left;">Drop smallest 10%</td>
+<td style="text-align: right;">3068</td>
+<td style="text-align: right;">-6.426</td>
+<td style="text-align: right;">-7.222</td>
+<td style="text-align: right;">-5.631</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Dental visit</td>
+<td style="text-align: left;">Inverse variance</td>
+<td style="text-align: right;">3408</td>
+<td style="text-align: right;">-6.497</td>
+<td style="text-align: right;">-7.172</td>
+<td style="text-align: right;">-5.821</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Cholesterol screening</td>
+<td style="text-align: left;">Population</td>
+<td style="text-align: right;">3408</td>
+<td style="text-align: right;">-1.393</td>
+<td style="text-align: right;">-2.633</td>
+<td style="text-align: right;">-0.154</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Cholesterol screening</td>
+<td style="text-align: left;">Unweighted</td>
+<td style="text-align: right;">3408</td>
+<td style="text-align: right;">-1.382</td>
+<td style="text-align: right;">-2.398</td>
+<td style="text-align: right;">-0.366</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Cholesterol screening</td>
+<td style="text-align: left;">Drop smallest 10%</td>
+<td style="text-align: right;">3068</td>
+<td style="text-align: right;">-1.408</td>
+<td style="text-align: right;">-2.769</td>
+<td style="text-align: right;">-0.047</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Cholesterol screening</td>
+<td style="text-align: left;">Inverse variance</td>
+<td style="text-align: right;">3408</td>
+<td style="text-align: right;">-1.328</td>
+<td style="text-align: right;">-2.125</td>
+<td style="text-align: right;">-0.531</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Mammography</td>
+<td style="text-align: left;">Population</td>
+<td style="text-align: right;">3405</td>
+<td style="text-align: right;">-0.352</td>
+<td style="text-align: right;">-1.167</td>
+<td style="text-align: right;">0.462</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Mammography</td>
+<td style="text-align: left;">Unweighted</td>
+<td style="text-align: right;">3405</td>
+<td style="text-align: right;">-0.370</td>
+<td style="text-align: right;">-1.092</td>
+<td style="text-align: right;">0.352</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Mammography</td>
+<td style="text-align: left;">Drop smallest 10%</td>
+<td style="text-align: right;">3065</td>
+<td style="text-align: right;">-0.353</td>
+<td style="text-align: right;">-1.213</td>
+<td style="text-align: right;">0.507</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Mammography</td>
+<td style="text-align: left;">Inverse variance</td>
+<td style="text-align: right;">3405</td>
+<td style="text-align: right;">-0.028</td>
+<td style="text-align: right;">-0.654</td>
+<td style="text-align: right;">0.598</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Colorectal screening</td>
+<td style="text-align: left;">Population</td>
+<td style="text-align: right;">3408</td>
+<td style="text-align: right;">-1.827</td>
+<td style="text-align: right;">-2.911</td>
+<td style="text-align: right;">-0.742</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Colorectal screening</td>
+<td style="text-align: left;">Unweighted</td>
+<td style="text-align: right;">3408</td>
+<td style="text-align: right;">-1.961</td>
+<td style="text-align: right;">-2.926</td>
+<td style="text-align: right;">-0.995</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Colorectal screening</td>
+<td style="text-align: left;">Drop smallest 10%</td>
+<td style="text-align: right;">3068</td>
+<td style="text-align: right;">-1.811</td>
+<td style="text-align: right;">-2.953</td>
+<td style="text-align: right;">-0.670</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Colorectal screening</td>
+<td style="text-align: left;">Inverse variance</td>
+<td style="text-align: right;">3408</td>
+<td style="text-align: right;">-1.735</td>
+<td style="text-align: right;">-2.609</td>
+<td style="text-align: right;">-0.862</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Preventive-use index (mean z)</td>
+<td style="text-align: left;">Population</td>
+<td style="text-align: right;">3405</td>
+<td style="text-align: right;">-0.231</td>
+<td style="text-align: right;">-0.505</td>
+<td style="text-align: right;">0.042</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Preventive-use index (mean z)</td>
+<td style="text-align: left;">Unweighted</td>
+<td style="text-align: right;">3405</td>
+<td style="text-align: right;">-0.234</td>
+<td style="text-align: right;">-0.463</td>
+<td style="text-align: right;">-0.005</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Preventive-use index (mean z)</td>
+<td style="text-align: left;">Drop smallest 10%</td>
+<td style="text-align: right;">3065</td>
+<td style="text-align: right;">-0.235</td>
+<td style="text-align: right;">-0.531</td>
+<td style="text-align: right;">0.061</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+</section>
+<section id="rq1-findings" class="level2" data-number="4.6">
+<h2 data-number="4.6" class="anchored" data-anchor-id="rq1-findings"><span class="header-section-number">4.6</span> RQ1 Findings</h2>
+<!-- To be written after results are reviewed. -->
+</section>
+</section>
+<section id="research-question-2-explaining-and-predicting-adverse-health-outcomes" class="level1" data-number="5">
+<h1 data-number="5"><span class="header-section-number">5</span> Research Question 2: Explaining and Predicting Adverse Health Outcomes</h1>
+<!-- IMPROVEMENT NOTES | CRITICAL; NEW CODE REQUIRED
+Replace original primary county ranking with separate depression and diabetes models. Use tract-level predictions with counties held out. Retain outcome-specific summaries for RQ3. This section is not implemented in the current script.
+-->
+<!-- TODO: Develop competing models for depression and diabetes prevalence. Choose and justify a tract-level or county-level prediction target. No such models are currently implemented. -->
+<section id="health-outcomes-and-predictor-groups" class="level2" data-number="5.1">
+<h2 data-number="5.1" class="anchored" data-anchor-id="health-outcomes-and-predictor-groups"><span class="header-section-number">5.1</span> Health Outcomes and Predictor Groups</h2>
+<!-- IMPROVEMENT NOTES | ADD CODE
+Responses: DEPRESSION, DIABETES. Behavioral group: SLEEP, CSMOKING, LPA, BINGE if available. Prevention: CHECKUP, DENTAL and other justified measures. Access/social needs: ACCESS2, available FOODINSECU, HOUSINSECU, LACKTRPT. Avoid target-derived scores, outcome proxies with circular definitions, and county IDs as predictors when predicting new counties. Report missingness and complete-case or training-fold imputation strategy.
+-->
+<!-- Define depression and diabetes prevalence as separate responses. Select a parsimonious set of available behavioral, preventive care, healthcare-access, and socioeconomic predictors. Justify inclusion and avoid leakage or outcome-derived predictors. -->
+<!-- TODO: Existing script does not fit health-outcome models. Do not treat composite county rankings as prediction. Choose tract-level models with county-grouped validation, or use a separately constructed county-level dataset. -->
+</section>
+<section id="model-development" class="level2" data-number="5.2">
+<h2 data-number="5.2" class="anchored" data-anchor-id="model-development"><span class="header-section-number">5.2</span> Model Development</h2>
+<!-- IMPROVEMENT NOTES | ADD CODE
+For each response fit training mean baseline, behaviors only, prevention only, access/social needs only, combined parsimonious linear model. Optional ridge if justified; not required. Use common assessment observations across models; handle scaling and any imputation inside training folds. No held-out county fixed effects. Interpret bounded predictions and consider alternative response link only if diagnostics warrant it.
+-->
+<!-- Compare a training-mean baseline, behavior-only model, prevention-only model, access/socioeconomic model, and a combined model. Consider ridge regression as an optional extension if justified by multicollinearity or predictive performance. -->
+</section>
+<section id="cross-validation-and-model-evaluation" class="level2" data-number="5.3">
+<h2 data-number="5.3" class="anchored" data-anchor-id="cross-validation-and-model-evaluation"><span class="header-section-number">5.3</span> Cross-Validation and Model Evaluation</h2>
+<!-- IMPROVEMENT NOTES | ADD CODE
+Assign whole counties to five folds with a fixed seed; optionally repeat. Use identical folds for all candidates and training-fold mean baseline. Predict assessment tracts only, save predictions, report RMSE/MAE in percentage points and optionally out-of-fold R2 relative to baseline; give tract-equal and/or population-weighted evaluation explicitly. Tune ridge only in inner training resampling. Show a model comparison table and observed vs predicted plot by outcome. Distinguish generalization to held-out counties from temporal forecasting.
+-->
+<!-- For tract-level predictions, group folds by county if predicting new counties; for county-level models, consider repeated five-fold or spatially grouped validation. Use identical splits for competing models. Perform preprocessing and any tuning within training folds; use nested resampling if tuning ridge. Compare out-of-fold RMSE and MAE against the training-mean baseline. -->
+</section>
+<section id="predictor-and-predictor-group-contributions" class="level2" data-number="5.4">
+<h2 data-number="5.4" class="anchored" data-anchor-id="predictor-and-predictor-group-contributions"><span class="header-section-number">5.4</span> Predictor and Predictor-Group Contributions</h2>
+<!-- IMPROVEMENT NOTES | ADD CODE
+Use standardized coefficients from selected linear models and a drop-one-group comparison with identical folds. Compute delta RMSE = RMSE without group minus full-model RMSE. Positive values indicate added predictive information; correlated groups need not have unique contributions. Compare depression versus diabetes; avoid causal claims.
+-->
+<!-- Examine interpretable regression coefficients and changes in cross-validated error when predictor groups are added or removed. Compare findings across depression and diabetes without interpreting predictive importance as causal influence. -->
+</section>
+<section id="model-diagnostics-and-sensitivity-analysis" class="level2" data-number="5.5">
+<h2 data-number="5.5" class="anchored" data-anchor-id="model-diagnostics-and-sensitivity-analysis"><span class="header-section-number">5.5</span> Model Diagnostics and Sensitivity Analysis</h2>
+<!-- IMPROVEMENT NOTES | ADD CODE
+Refit selected descriptive models to full analysis sample for diagnostic plots; examine residuals, VIF, out-of-range predictions and spatial dependence. Compare population/precision weighting and influential-county sensitivity if feasible. Do not attempt age-adjusted tract analysis with this source. Report variation across folds or repetitions, not overly precise independent-fold confidence intervals.
+-->
+<!-- Check assumptions for selected regression models. Compare relevant population or precision weights and sensitivity to influential counties. Age-adjusted tract estimates are not provided in this source. Consider spatially grouped validation if feasible. -->
+</section>
+<section id="rq2-findings" class="level2" data-number="5.6">
+<h2 data-number="5.6" class="anchored" data-anchor-id="rq2-findings"><span class="header-section-number">5.6</span> RQ2 Findings</h2>
+<!-- IMPROVEMENT NOTES | WRITING REQUIRED AFTER MODELING
+Identify best out-of-fold models, improvement over baseline, group contributions, outcome differences and uncertainty. If combined models fail to improve prediction, report that rather than assuming complexity helps. Explain PLACES shared inputs may inflate associations.
+-->
+<!-- Identify which models and predictor groups are most informative, whether additional complexity improves prediction, and whether the findings differ by health outcome. Report predictive limitations and uncertainty. -->
+</section>
+</section>
+<section id="research-question-3-geographic-disparities-in-preventive-healthcare" class="level1" data-number="6">
+<h1 data-number="6"><span class="header-section-number">6</span> Research Question 3: Geographic Disparities in Preventive Healthcare</h1>
+<!-- IMPROVEMENT NOTES | LARGELY IMPLEMENTED; REFINE
+Keep existing service comparisons, weighted percentile gaps, insurance gaps, and maps. Use outcome-specific comparisons instead of a single composite priority rank. Add out-of-fold residual screening.
+-->
+<!-- Identify which preventive services exhibit substantial geographic variation and which counties warrant further investigation, without creating an arbitrary overall county health score. -->
+<section id="preventive-service-comparisons" class="level2" data-number="6.1">
+<h2 data-number="6.1" class="anchored" data-anchor-id="preventive-service-comparisons"><span class="header-section-number">6.1</span> Preventive Service Comparisons</h2>
+<!-- IMPROVEMENT NOTES | KEEP / REFINE
+Retain svc_tall and insurance quartiles. Document service eligibility and n of tracts. Label quartiles as equal-tract groups and group means as population-weighted. Compare services only with compatible interpretation; adult population is a proxy, particularly for cancer screening.
+-->
+<!-- Compare available preventive services such as routine checkups, dental visits, and cancer screenings. Document measure-specific eligibility and differences in definitions before comparing rates. -->
+</section>
+<section id="disparity-metrics-and-ranking-sensitivity" class="level2" data-number="6.2">
+<h2 data-number="6.2" class="anchored" data-anchor-id="disparity-metrics-and-ranking-sensitivity"><span class="header-section-number">6.2</span> Disparity Metrics and Ranking Sensitivity</h2>
+<!-- IMPROVEMENT NOTES | PARTIAL
+Retain existing weighted P90–P10, CV, shortfall and insurance gaps. Add tract range, IQR and SD; calculate the same metrics using weighted and unweighted tract distributions and separately compare county-level range/P90–P10 if answering county disparities. Present rankings side by side rather than average rank as primary. Guard zero denominators and missing insurance quartiles in bootstrap. County bootstrap measures sensitivity to resampling geographic clusters, not CDC estimation uncertainty. Use P90–P10 as primary robust geographic gap; insurance gap is a separate access contrast.
+-->
+<!-- Compare maximum-minus-minimum range, 90th-minus-10th percentile gap, interquartile range, and standard deviation. Examine whether service rankings are robust to metric selection and relevant population weighting. -->
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 5 × 12
+  service  mean   p10   p90 gap_abs gap_abs_lo gap_abs_hi shortfall_ratio     cv
+  &lt;chr&gt;   &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt;   &lt;dbl&gt;      &lt;dbl&gt;      &lt;dbl&gt;           &lt;dbl&gt;  &lt;dbl&gt;
+1 Dental…  64.2  51.2  74.4    23.2      18.0        28.2            1.91 0.142 
+2 Colore…  67.5  61    73.1    12.1      10.3        14.4            1.45 0.0768
+3 Choles…  85.3  80.3  89.5     9.2       8.10       10.2            1.88 0.0587
+4 Mammog…  77.8  73.5  81.8     8.3       7.5         9.2            1.46 0.0429
+5 Annual…  78.8  76    81.5     5.5       4.40        6.7            1.30 0.0300
+# ℹ 3 more variables: ins_gap &lt;dbl&gt;, r2_county &lt;dbl&gt;, mean_rank &lt;dbl&gt;</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-preventive-service-disparities" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-preventive-service-disparities-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="CDC-PLACES-STAT380-FINALQMD_files/figure-html/fig-preventive-service-disparities-1.png" class="img-fluid figure-img" width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-preventive-service-disparities-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5: Preventive-service distributions, weighted percentile gaps and uninsured-quartile gaps.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="outcome-specific-county-comparisons" class="level2" data-number="6.3">
+<h2 data-number="6.3" class="anchored" data-anchor-id="outcome-specific-county-comparisons"><span class="header-section-number">6.3</span> Outcome-Specific County Comparisons</h2>
+<!-- IMPROVEMENT NOTES | PARTIAL
+Keep cnty_span but retain underlying county-by-service summary before taking extrema. Show low-utilization counties for individual services, number of tracts and population coverage; optionally flag recurring low values across services without a composite score. Make clear estimates aggregate tract rates with proxy weights. Change map selection from composite mean_rank to the prespecified P90–P10 metric and label geography and eligible population correctly.
+-->
+<!-- Identify counties with low utilization for individual services, examine confidence intervals and recurring patterns, and avoid treating uncertain rankings as definitive. -->
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-preventive-service-map" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-preventive-service-map-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="CDC-PLACES-STAT380-FINALQMD_files/figure-html/fig-preventive-service-map-1.png" class="img-fluid figure-img" width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-preventive-service-map-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6: Tract-level map of the service ranked highest by the composite disparity metric.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<!-- County range and extrema are in cnty_span; TODO: report additional individual county comparisons. The map above is tract-level, not a county ranking. -->
+</section>
+<section id="observed-versus-predicted-utilization" class="level2" data-number="6.4">
+<h2 data-number="6.4" class="anchored" data-anchor-id="observed-versus-predicted-utilization"><span class="header-section-number">6.4</span> Observed Versus Predicted Utilization</h2>
+<!-- IMPROVEMENT NOTES | ADD CODE
+Fit a separate checkup utilization model using SLEEP, ACCESS2 and available social needs with county-grouped folds. Do not reuse county-fixed-effect fits for held-out counties. Save out-of-fold predictions, calculate observed minus predicted in percentage points, then summarize residuals within counties using documented proxy weights and report sample coverage. Flag counties with low observed rates and negative residuals for investigation, not definitive unmet need or poor performance. Optional map or observed vs predicted plot.
+-->
+<!-- Fit a separate county-grouped out-of-fold model for routine checkups without county fixed effects (and other services only if separately modeled). Calculate observed-minus-predicted residuals and flag counties with unusually low utilization for further investigation. -->
+</section>
+<section id="rq3-findings-and-public-health-priorities" class="level2" data-number="6.5">
+<h2 data-number="6.5" class="anchored" data-anchor-id="rq3-findings-and-public-health-priorities"><span class="header-section-number">6.5</span> RQ3 Findings and Public Health Priorities</h2>
+<!-- IMPROVEMENT NOTES | WRITING REQUIRED
+State which service ranks highest under primary and alternative measures, whether the ordering is robust, which counties have low observed and lower-than-expected utilization, and what further investigation or outreach is warranted. Distinguish within-county tract variation from between-county variation.
+-->
+<!-- Summarize the services with the largest robust disparities and counties with low or lower-than-predicted utilization. Explain how these descriptive findings could guide further investigation and outreach. -->
+</section>
+</section>
+<section id="discussion-and-limitations" class="level1" data-number="7">
+<h1 data-number="7"><span class="header-section-number">7</span> Discussion and Limitations</h1>
+<!-- IMPROVEMENT NOTES | WRITING REQUIRED
+Integrate results across questions: associations with preventive care, prediction of outcomes, and disparities. Distinguish descriptive, inferential and predictive findings.
+-->
+<!-- Integrate the three research questions into one coherent narrative. Distinguish descriptive findings, statistical associations, and predictive performance. -->
+<section id="summary-and-practical-implications" class="level2" data-number="7.1">
+<h2 data-number="7.1" class="anchored" data-anchor-id="summary-and-practical-implications"><span class="header-section-number">7.1</span> Summary and Practical Implications</h2>
+<!-- IMPROVEMENT NOTES | WRITING REQUIRED
+Tie specific observed findings to possible outreach or further investigation of barriers. Do not recommend interventions as proven effective based on PLACES cross-sectional estimates.
+-->
+<!-- Explain how behavioral factors, preventive care, and healthcare access relate to the observed geographic disparities. Discuss potential uses for public health planning and resource allocation. -->
+</section>
+<section id="limitations" class="level2" data-number="7.2">
+<h2 data-number="7.2" class="anchored" data-anchor-id="limitations"><span class="header-section-number">7.2</span> Limitations</h2>
+<!-- IMPROVEMENT NOTES | WRITING REQUIRED
+Discuss model-based estimates and shared inputs, ecological fallacy, age/demographic confounding, cross-sectional years and noncausality, missing social/economic predictors, eligibility-specific denominators, proxy weights, spatial dependence, and imperfect prediction validation. Explain that bootstrap intervals do not fully propagate CDC measurement uncertainty.
+-->
+<!-- Address model-based estimates, shared estimation inputs, ecological fallacy, cross-sectional design, measurement and eligibility differences, missing predictors, limited independent geographic units, spatial dependence, and limitations of weighting and prediction. Avoid causal claims. -->
+</section>
+<section id="future-research" class="level2" data-number="7.3">
+<h2 data-number="7.3" class="anchored" data-anchor-id="future-research"><span class="header-section-number">7.3</span> Future Research</h2>
+<!-- IMPROVEMENT NOTES | WRITING REQUIRED
+Defer urban-rural and neighboring-state comparisons unless approved and feasible. Consider individual-level data, verified demographics, official county estimates or spatial methods. Instructor approval is required for new data combination/collection proposals.
+-->
+<!-- Discuss useful extensions such as urban-rural classifications, neighboring-state comparisons, individual-level data, and spatial modeling. Note that new data collection or dataset combinations may require instructor approval. -->
+</section>
+</section>
+<section id="conclusion" class="level1" data-number="8">
+<h1 data-number="8"><span class="header-section-number">8</span> Conclusion</h1>
+<!-- IMPROVEMENT NOTES | WRITING REQUIRED
+Answer each question in 1–2 sentences with actual magnitudes or predictive errors and uncertainty; emphasize robust findings and practical limits. Do not introduce new analyses.
+-->
+<!-- Concisely answer each research question, emphasize the strongest supported findings and their robustness, and provide practical recommendations consistent with the evidence. -->
+</section>
+<section id="references" class="level1" data-number="9">
+<h1 data-number="9"><span class="header-section-number">9</span> References</h1>
+<!-- IMPROVEMENT NOTES | ADD SOURCES
+Cite CDC 2024 tract release and methodology, census boundary source, packages and any external methodological or substantive claims. Use a consistent citation style and add bibliography metadata if using BibTeX.
+-->
+<!-- Cite CDC PLACES data and methodology, statistical methods, software packages, and external substantive claims using a consistent citation style. -->
+</section>
+<section id="appendix-response-to-peer-and-instructor-feedback" class="level1" data-number="10">
+<h1 data-number="10"><span class="header-section-number">10</span> Appendix: Response to Peer and Instructor Feedback</h1>
+<!-- IMPROVEMENT NOTES | REQUIRED
+Create a feedback-response table with each substantive comment, what analysis or text addresses it, and the report section/figure. Explicitly address mortality vs prevalence, insurance, sleep correlates, population/precision, age confounding, ranking sensitivity, public health use and optional geographic comparisons. Mark deferred items honestly.
+-->
+<!-- Document how the final analysis addresses each substantive comment: regression/prediction, insurance and socioeconomic confounding, sleep correlates, population differences, estimate precision, ranking sensitivity, resource allocation, and the distinction between prevalence and mortality exposure. Explain why optional urban-rural or neighboring-state comparisons were included or deferred. -->
+</section>
+<section id="appendix-supplementary-results" class="level1" data-number="11">
+<h1 data-number="11"><span class="header-section-number">11</span> Appendix: Supplementary Results</h1>
+<!-- IMPROVEMENT NOTES | KEEP / ORGANIZE
+Move detailed diagnostics, sensitivity plots and extra tables here. Number and cite all figures/tables in the narrative. Keep main rendered report around 10–15 pages, no displayed code. Verify clean-session execution, dependency instructions, cached source data and exported tables.
+-->
+<!-- Include additional diagnostic plots, sensitivity results, or supporting tables that are useful but not essential to the main narrative. Keep the main report focused and readable. -->
+<!-- Submission reminder: Aim for a polished 10–15-page rendered report with numbered, titled, and referenced figures and tables; no displayed code. Submit the QMD, required data/scripts and dependency documentation, and verify that all results regenerate from a clean R session. Unsupervised analysis is optional and is not included in this outline. -->
+<section id="optional-composite-county-rankings" class="level2" data-number="11.1">
+<h2 data-number="11.1" class="anchored" data-anchor-id="optional-composite-county-rankings"><span class="header-section-number">11.1</span> Optional Composite County Rankings</h2>
+<!-- IMPROVEMENT NOTES | OPTIONAL; DEPRIORITIZE
+Original RQ2 code is retained for reference, not the revised RQ2 answer. Consider excluding from final render unless useful. If included, compare equal indicator and equal domain weights or alternative indicator subsets, avoid comparing counties with unequal indicator coverage, and label tract-resampling intervals as sensitivity only. Do not call aggregated crude prevalence an official demographic-adjusted county health score.
+-->
+<!-- Existing original RQ2. Treat as exploratory sensitivity to tract resampling only, not an official county prevalence estimate or a definitive overall health ranking. Compare alternative indicator/domain weighting before drawing conclusions. -->
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 20 × 10
+   county_label overall_rank rank_lo rank_hi mean_pct_rank share_best_quintile
+   &lt;chr&gt;               &lt;int&gt;   &lt;dbl&gt;   &lt;dbl&gt;         &lt;dbl&gt;               &lt;dbl&gt;
+ 1 Chester                 1     1      2            0.101                0.88
+ 2 Montgomery              2     1      2            0.106                0.92
+ 3 Bucks                   3     2      3.52         0.125                0.88
+ 4 Cumberland              4     4      9            0.165                0.76
+ 5 Allegheny               5     4      8            0.183                0.84
+ 6 Butler                  6     4     11            0.187                0.8 
+ 7 Delaware                7     4     10.5          0.197                0.68
+ 8 Montour                 8     4     21.5          0.205                0.6 
+ 9 Northampton             9     7     16.5          0.262                0.6 
+10 Westmoreland           10     8     15            0.278                0.52
+11 Bedford                58    36     65            0.704                0.04
+12 Schuylkill             59    39     64            0.713                0   
+13 Crawford               60    34.5   65            0.714                0.04
+14 Clearfield             61    34     64.5          0.719                0   
+15 Potter                 62    47     66            0.724                0.08
+16 Jefferson              63    43.5   66            0.782                0   
+17 Juniata                64    51.5   66            0.785                0   
+18 Forest                 65    47     66            0.804                0.12
+19 Cameron                66    48     67            0.843                0.08
+20 Mifflin                67    64     67            0.868                0.04
+# ℹ 4 more variables: share_worst_quintile &lt;dbl&gt;, consistency &lt;chr&gt;,
+#   p_top10 &lt;dbl&gt;, p_bottom10 &lt;dbl&gt;</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-county-ranking-intervals" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-county-ranking-intervals-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="CDC-PLACES-STAT380-FINALQMD_files/figure-html/fig-county-ranking-intervals-1.png" class="img-fluid figure-img" width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-county-ranking-intervals-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;7: Composite county ranks and tract-resampling intervals.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-county-indicator-heatmap" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-county-indicator-heatmap-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="CDC-PLACES-STAT380-FINALQMD_files/figure-html/fig-county-indicator-heatmap-1.png" class="img-fluid figure-img" width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-county-indicator-heatmap-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;8: County percentile ranks by individual indicator.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-composite-county-map" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-composite-county-map-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="CDC-PLACES-STAT380-FINALQMD_files/figure-html/fig-composite-county-map-1.png" class="img-fluid figure-img" width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-composite-county-map-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;9: Exploratory composite county health ranks.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

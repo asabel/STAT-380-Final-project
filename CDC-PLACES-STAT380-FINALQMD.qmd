@@ -89,7 +89,20 @@ Healthcare usage widely varies across Pennsylvania counties whether it is the ou
 
 ## Background and Motivation
 
-The dataset that we'll be using (CDC Places), it provides estimates of health indicators across the United States, in which we filtered in towards communities within the State of Pennsylvania. Various health behaviors, preventive healthcare utilization rates, and the accessibility to healthcare services may highlight the disparities across each region in terms of health outcomes. Allowing us to understand these disparities may help us identify which regions needs more health attention. This project aims to identify the differences in healthcare across Pennsylvania and help identify which communities may need more allocation.
+Health and access to care can differ considerably from one community to another. These differences matter because chronic conditions such as depression and diabetes affect quality of life and place demands on individuals, families, and healthcare systems. Preventive services, including routine checkups, dental visits, and screenings, create opportunities to identify health concerns early and manage risks before they become more serious. Factors such as insurance coverage, transportation, and financial circumstances may affect whether people can use these services.
+
+Pennsylvania includes densely populated cities, suburbs, small towns, and rural areas, so statewide averages can hide important local differences. The CDC PLACES program provides small-area estimates that make it possible to examine health indicators across census tracts and summarize patterns by county. These estimates can reveal variation that would be difficult to see using statewide data alone.
+
+This study examines how health behaviors, preventive service use, and healthcare access are associated with health differences across Pennsylvania. Particular attention is given to insufficient sleep, which may be related to both health outcomes and the use of preventive care. By identifying geographic disparities and communities with unusually low service use, the analysis may help public health organizations decide where further investigation or outreach is needed. The findings describe community-level patterns and are not intended to establish causes or evaluate specific programs.
+
+```{=html}
+<!-- IMPROVEMENT NOTES | WRITING REQUIRED
+Explain why geographic differences in prevention and health matter. Use census tracts as the analytical unit and counties for summaries. Do not claim individual-level or causal effects.
+-->
+```
+
+<!-- Introduce the public health problem, explain why county-level disparities in Pennsylvania matter, and establish the motivation and objectives of the analysis. -->
+```
 
 ## Research Questions
 
@@ -110,6 +123,11 @@ Retain acquisition and reshaping. Add missingness, geographic and value validati
 
 ## Data Source and Study Population
 
+This study uses census tract data from the 2024 release of the Centers for Disease Control and Prevention (CDC) PLACES program (dataset ID ai6z-tcin), accessed through data.cdc.gov. PLACES provides model-based small-area estimates derived from the Behavioral Risk Factor Surveillance System (BRFSS), combined with Census population and American Community Survey data. Most measures in this release are based on 2022 BRFSS data, while high blood pressure, high cholesterol, and cholesterol screening are based on 2021 data.
+
+The study area is Pennsylvania, and the primary unit of analysis is the census tract. Tracts without a positive population value are excluded. We use crude prevalence estimates, which reflect the burden in each tract but are not adjusted for differences in age structure. Tract estimates are linked to 2020 Census cartographic boundaries, and county summaries are calculated as population-weighted averages of tract values. These summaries are approximations rather than official CDC county estimates. Because the data are modeled, area-level, and cross-sectional, the results cannot support individual-level or causal conclusions.
+
+```{=html}
 <!-- IMPROVEMENT NOTES | MINOR CORRECTION
 Use CDC PLACES Census Tract Data, 2024 release (ai6z-tcin), not 2025. Source: https://data.cdc.gov/d/ai6z-tcin . Underlying BRFSS years are 2021 and 2022. Report actual tract count, county count, coverage, release, survey years and data retrieval date. Explain model-based crude prevalence; no observed mortality counts. Check cache completeness for all requested measures, not just 20 distinct measures; save a fixed raw snapshot for reproducibility.
 -->
@@ -190,6 +208,11 @@ print(cdc_tbl |> count(measureid, year) |>
 
 ## Variable Selection and Definitions
 
+Variables were selected to represent health outcomes, health behaviors, preventive service use, and healthcare access. Each is expressed as the estimated percentage of an eligible population in a census tract. Depression and diabetes prevalence among adults are the two response variables for the prediction analysis. Short sleep, defined as sleeping less than seven hours per night, is the primary predictor for the first research question. Other behavioral measures include current smoking, binge drinking, and physical inactivity.
+
+Preventive service measures include routine checkups, dental visits, cholesterol screening, mammography, and colorectal cancer screening. Eligible age and sex groups differ across services, so differences between their rates should be interpreted cautiously. Healthcare access is measured by the percentage of adults aged 18 to 64 without health insurance. Food insecurity, housing insecurity, and transportation barriers were considered but were not available for Pennsylvania in the extracted data. The analysis also lacks direct measures of income, education, and employment, so socioeconomic differences may confound the observed associations.
+
+```{=html}
 <!-- IMPROVEMENT NOTES | PARTIAL
 Keep metric_meta. Add a readable table of selected measures, response/predictor roles, units, eligible populations, survey years, missingness and availability. Check that DEPRESSION, DIABETES and the RQ2 predictor groups exist and have enough nonmissing values. Do not describe poverty or unemployment as measured unless verified; use available food/housing insecurity or transportation barriers as social-needs proxies. Distinguish OBESITY (health outcome in dictionary) from behaviors.
 -->
@@ -200,6 +223,11 @@ Keep metric_meta. Add a readable table of selected measures, response/predictor 
 
 ## Data Cleaning and Transformation
 
+The data were restricted to Pennsylvania records reporting crude prevalence for the selected measures. Tract and county identifiers were standardized as 11-digit and 5-digit FIPS codes, and prevalence and population values were converted to numeric form. After checking that each tract had no more than one record per measure, we reshaped the data from long format, with one row per tract and measure, to wide format, with one row per tract and a separate column for each indicator.
+
+Each tract was assigned its adult population, with total population used when the adult count was unavailable. Tracts without a positive population value were removed. Missing health estimates were not imputed, and the regression and correlation analyses use the observations available for the variables involved. We also created a preventive-use index by standardizing each available preventive service measure and averaging the resulting scores. The index was calculated only for tracts with values for all included services, and higher scores indicate greater overall preventive service use.
+
+```{=html}
 <!-- IMPROVEMENT NOTES | MOSTLY IMPLEMENTED; ADD CHECKS
 Keep pivot_tracts(), geographic joins and audit_log. Validate unique tract IDs, PA FIPS, county-to-tract FIPS consistency, 0–100 prevalence, positive finite population and 67-county coverage; report unmatched shapes and missing values by indicator. Check duplicate keys and measure years; retain source footnotes. Preserve lower/upper CI fields from cdc_tbl before or alongside pivoting; calculate CI width, approximate SE = width/(2*1.96) and outcome-specific inverse-variance weights only for valid intervals. Distinguish adult population from all-age fallback and flag inconsistent population values. Do not drop all incomplete tracts globally. Export cleaned data and variable availability. Treat prev_idx as optional secondary analysis, with complete-case rules and scaling documented.
 -->
@@ -284,6 +312,11 @@ county_lookup <- tract_grid |> distinct(county_id, county_label)
 
 ## Measurement, Population Size, and Precision
 
+PLACES values are model-based estimates of prevalence, or the percentage of an eligible population with a given condition or behavior. They are not observed case counts, incidence rates, or mortality rates. Because the estimates rely on statistical models with shared demographic and geographic inputs, some associations between indicators may partly reflect how the estimates were constructed.
+
+Population weights are used in county summaries and the primary regression models so that more populous tracts contribute more to the results. We compare the primary sleep models with unweighted models and with models that exclude the smallest tenth of tracts by population. Adult population is only an approximate weight for measures limited to particular age or sex groups. It also does not directly measure the precision of an estimate. Our analysis treats the prevalence estimates as fixed values and does not incorporate their confidence intervals, so the reported uncertainty may understate the total uncertainty.
+
+```{=html}
 <!-- IMPROVEMENT NOTES | ADD ANALYSIS AND EXPLANATION
 Explain crude prevalence, denominators/eligible groups, estimated prevalence versus incidence or deaths/exposure, and shared model inputs. Adult population is a proxy weight, not a measure-specific survey denominator. CI-derived precision weights are approximate and do not address predictor uncertainty or all dependence. Do not fabricate counts or add Poisson offsets to prevalence. Tract age-adjusted values are not supplied by this source; discuss age confounding.
 -->
@@ -393,175 +426,236 @@ Summarize 3–4 actual findings that motivate predictors, geographic grouping, w
 
 # Research Question 1: Insufficient Sleep and Preventive Healthcare
 
-<!-- IMPROVEMENT NOTES | LARGELY IMPLEMENTED
-Retain existing models and plots. Primary goal is association, not causal estimation. Prioritize routine checkups and dental visits; use other outcomes and the preventive index as secondary analyses. Add comparable samples, diagnostics, raw-unit CIs and precision sensitivity.
--->
-
-<!-- Investigate whether tract-level insufficient sleep is associated with preventive healthcare utilization before and after accounting for measured access and socioeconomic factors. -->
+This section examines whether census tracts with more insufficient sleep also have different levels of preventive service use.
 
 ## Response and Predictor Selection
 
-<!-- IMPROVEMENT NOTES | KEEP / REFINE
-Define SLEEP as estimated percentage with less than 7 hours sleep; responses are service-specific prevalence. ACCESS2 and available social needs are adjustments. Health behaviors in M4 may be mediators or confounders; present M4 as secondary adjustment. Document eligibility and rationale. Do not claim that poverty or unemployment were controlled if absent.
--->
-
-<!-- The script models each available preventive service plus a mean standardized preventive-use index. Insufficient sleep is the primary predictor; controls include insurance, available social needs and health behaviors. -->
+The primary predictor is the estimated percentage of adults sleeping less than seven hours per night. Routine checkups and dental visits are the main outcomes. Other preventive services and the preventive-use index are secondary outcomes. The main adjusted model accounts for lack of health insurance and for differences between counties. A further model adds health behaviors, which could be either confounders or part of the pathway linking sleep to preventive care.
 
 ## Regression Models
 
-<!-- IMPROVEMENT NOTES | KEEP / IMPROVE
-Keep M1–M4 and county-clustered inference. Compare models within each outcome using a common complete-case sample for all relevant covariates so changes are not driven by sample composition; report sample sizes and county counts. M2–M4 fixed effects estimate within-county associations, unlike M1. Optionally fit centered SLEEP × ACCESS2 with an interaction plot if substantively justified.
--->
-
-<!-- The script fits four specifications: unadjusted, county fixed effects, insurance/social needs, and additional behavioral controls. A sleep-by-insurance interaction is not currently implemented. -->
+For each outcome, we fit four population-weighted linear regression models: (M1) sleep only, (M2) sleep with county fixed effects, (M3) M2 plus healthcare access, and (M4) M3 plus health behaviors. All four use the same tracts for a given outcome. Standard errors are clustered by county, and Holm's method adjusts the p-values across preventive services within each model.
 
 
 ```{r}
-#| label: sleep-model-specifications
+#| label: q1-models
 #| include: false
-model_defs <- tibble(
-  spec = c("M1 Unadjusted",
-           "M2 + county fixed effects",
-           "M3 + insurance & social needs",
-           "M4 + health behaviors (possible mediators)"),
-  covars = list(character(0), character(0),
-                c("ACCESS2", sdoh_cols),
-                c("ACCESS2", sdoh_cols, habit_cols)),
-  county_fe = c(FALSE, TRUE, TRUE, TRUE)
+q1_x <- list(
+  M1 = character(0),
+  M2 = character(0),
+  M3 = c("ACCESS2", sdoh_cols),
+  M4 = c("ACCESS2", sdoh_cols, habit_cols)
 )
-```
+main_cols <- c("CHECKUP", "DENTAL")
+q1_outcomes <- c(main_cols, setdiff(prev_cols, main_cols), "prev_idx")
 
-
-```{r}
-#| label: sleep-model-functions
-#| include: false
-run_sleep_ols <- function(df_in, y_col, x_cols, use_fe, wt_flag = TRUE) {
-  sub_df <- df_in |> filter(if_all(all_of(c(y_col, "SLEEP", x_cols)), ~ !is.na(.x)))
-  form_obj <- reformulate(c("SLEEP", x_cols, if (use_fe) "factor(county_id)"), response = y_col)
-  ols_fit <- if (wt_flag) lm(form_obj, data = sub_df, weights = pop_num) else lm(form_obj, data = sub_df)
-  cl_vcov <- vcovCL(ols_fit, cluster = sub_df$county_id, type = "HC1")
-  coef_row <- coeftest(ols_fit, vcov. = cl_vcov)["SLEEP", ]
-  ci_mat <- coefci(ols_fit, parm = "SLEEP", vcov. = cl_vcov)
-  sd_sleep <- sd(sub_df$SLEEP); sd_out <- sd(sub_df[[y_col]])
-  tibble(outcome = y_col, n = nrow(sub_df),
-         estimate = coef_row[["Estimate"]], se = coef_row[["Std. Error"]], p = coef_row[["Pr(>|t|)"]],
-         pp_per_sd_sleep = estimate * sd_sleep,
-         std_effect      = estimate * sd_sleep / sd_out,
-         std_low         = ci_mat[1, 1] * sd_sleep / sd_out,
-         std_high        = ci_mat[1, 2] * sd_sleep / sd_out,
-         r2 = summary(ols_fit)$r.squared)
+q1_data <- function(y) {
+  tract_grid |> filter(if_all(all_of(c(y, "SLEEP", q1_x$M4)), ~ !is.na(.x)))
 }
 
-eval_q1_suite <- function(df_in, wt_flag, tag) {
-  expand_grid(outcome = c(prev_cols, "prev_idx"), idx = seq_len(nrow(model_defs))) |>
-    pmap(function(outcome, idx) {
-      row_spec <- model_defs[idx, ]
-      run_sleep_ols(df_in, outcome, row_spec$covars[[1]], row_spec$county_fe, wt_flag) |> mutate(spec = row_spec$spec)
-    }) |>
-    list_rbind() |>
-    mutate(analysis = tag)
+q1_fit <- function(d, y, spec, w = d$pop_num) {
+  d$w <- w
+  terms <- c("SLEEP", q1_x[[spec]], if (spec != "M1") "factor(county_id)")
+  lm(reformulate(terms, y), data = d, weights = w)
 }
-```
 
+q1_row <- function(d, y, spec, w = d$pop_num) {
+  fit <- q1_fit(d, y, spec, w)
+  G <- n_distinct(d$county_id)
+  V <- vcovCL(fit, cluster = d$county_id, type = "HC1")
+  test <- coeftest(fit, vcov. = V, df = G - 1)["SLEEP", ]
+  ci <- coefci(fit, parm = "SLEEP", vcov. = V, df = G - 1)
+  tibble(outcome = y, spec = spec, n = nrow(d), counties = G,
+         estimate = 5 * test[[1]], low = 5 * ci[1, 1], high = 5 * ci[1, 2],
+         p = test[[4]], adj_r2 = summary(fit)$adj.r.squared)
+}
 
-```{r}
-#| label: sleep-model-weighted-sensitivity
-#| include: false
-q1_out <- bind_rows(
-  eval_q1_suite(tract_grid, TRUE,  "Primary: population-weighted"),
-  eval_q1_suite(tract_grid, FALSE, "Sensitivity: unweighted"),
-  eval_q1_suite(filter(tract_grid, pop_num >= quantile(pop_num, 0.10)), TRUE,
-                "Sensitivity: excluding smallest-population decile")
-) |>
-  group_by(analysis, spec) |>
-  mutate(p_holm = {
-    keep_idx <- outcome != "prev_idx"
-    adj_p <- rep(NA_real_, n())
-    adj_p[keep_idx] <- p.adjust(p[keep_idx], method = "holm")
-    adj_p
-  }) |>
+q1_out <- expand_grid(outcome = q1_outcomes, spec = names(q1_x)) |>
+  pmap(\(outcome, spec) q1_row(q1_data(outcome), outcome, spec)) |>
+  list_rbind() |>
+  group_by(spec) |>
+  mutate(p_holm = replace(rep(NA_real_, n()), outcome != "prev_idx",
+                          p.adjust(p[outcome != "prev_idx"], "holm"))) |>
   ungroup() |>
-  mutate(outcome_label = name_map[outcome])
+  mutate(label = factor(name_map[outcome], levels = name_map[q1_outcomes]))
 
 write_csv(q1_out, "tables/q1_sleep_models.csv")
 ```
 
 ## Statistical Inference and Model Comparison
 
-<!-- IMPROVEMENT NOTES | PARTIAL
-Retain Holm adjustment and coefficient forest plot. Export raw SLEEP coefficient and raw 95% CI as well as standardized effects. Interpret 5 percentage-point increase in short sleep in outcome percentage points; prev_idx uses index units, not percentage points. Report cluster-robust CIs and p-values with appropriate cluster degrees of freedom; use cluster-robust Wald tests rather than conventional nested F-tests if comparing covariate blocks. Compare adjusted fit only on the same data. Label exploratory multiple comparisons.
--->
-
-<!-- Report effect sizes in percentage points, confidence intervals, hypothesis tests, adjusted R-squared, and appropriate nested F-tests. Compare the sleep coefficient across models and distinguish adjustment from evidence of causality. -->
+@tbl-q1-main reports the change in each outcome associated with a 5 percentage-point increase in insufficient sleep. Changes are in percentage points, except for the preventive-use index, which is in standardized units.
 
 
 ```{r}
-#| label: sleep-model-summary
-print(q1_out |>
-        filter(str_starts(analysis, "Primary"), str_starts(spec, "M3")) |>
-        select(outcome_label, n, pp_per_sd_sleep, std_effect, std_low, std_high, p, p_holm))
+#| label: tbl-q1-main
+#| tbl-cap: "Main adjusted model (M3): change per 5-point increase in insufficient sleep."
+q1_out |>
+  filter(spec == "M3") |>
+  transmute(Outcome = label, Tracts = n, Counties = counties,
+            Change = estimate, `95% CI low` = low, `95% CI high` = high,
+            `p-value` = format.pval(p, digits = 2, eps = 0.001),
+            `Holm p` = if_else(is.na(p_holm), "",
+                               format.pval(p_holm, digits = 2, eps = 0.001)),
+            `Adj. R-squared` = adj_r2) |>
+  knitr::kable(digits = 3)
 ```
 
+@fig-q1-models shows how the sleep association changes as adjustments are added.
 
 ```{r}
-#| label: fig-sleep-regression-effects
-#| fig-cap: "Standardized sleep coefficients across adjusted and unadjusted regression specifications."
-fig_q1_forest <- q1_out |>
-  filter(str_starts(analysis, "Primary")) |>
-  mutate(outcome_label = factor(outcome_label, levels = rev(unique(outcome_label)))) |>
-  ggplot(aes(std_effect, outcome_label, color = spec)) +
+#| label: fig-q1-models
+#| fig-cap: "Change per 5-point increase in insufficient sleep across models, with county-clustered 95% confidence intervals."
+ggplot(q1_out, aes(estimate, fct_rev(spec))) +
   geom_vline(xintercept = 0, linetype = 2, color = "gray50") +
-  geom_pointrange(aes(xmin = std_low, xmax = std_high), position = position_dodge(width = 0.6), size = 0.35) +
-  labs(title = "Association between short sleep and preventive service use",
-       subtitle = "Outcome SDs per 1 SD higher short sleep; 95% CIs, county-clustered SEs",
-       x = "Standardized coefficient", y = NULL, color = "Model") +
-  theme(legend.position = "bottom") + guides(color = guide_legend(nrow = 2))
-print(fig_q1_forest)
+  geom_pointrange(aes(xmin = low, xmax = high), color = "#2B5C8F") +
+  facet_wrap(~ label, scales = "free_x", ncol = 2) +
+  labs(x = "Change in outcome", y = "Model")
 ```
 
 ## Model Diagnostics
 
-<!-- IMPROVEMENT NOTES | PARTIAL
-Keep Moran I as a spatial diagnostic, not a full correction. Store fitted models; add residual vs fitted, Q-Q, leverage/Cook distance and VIF for substantive covariates (handle county factor appropriately). Check nonlinear SLEEP relationships and predictions outside 0–100; assess influence of whole counties. Discuss residual spatial dependence beyond county clustering. Move extended plots to appendix.
--->
+We check the main model for nonlinearity, unequal residual variance, departures from normality, collinearity, influential counties, and spatial clustering.
 
-<!-- Assess linearity, residual variance, residual normality, multicollinearity, influential counties, and possible spatial patterns in residuals. Document any remedial decisions. -->
+```{r}
+#| label: q1-diagnostics
+#| include: false
+q1_diag <- map(q1_outcomes, \(y) {
+  d <- q1_data(y)
+  fit <- q1_fit(d, y, "M3")
+  d$fitted <- fitted(fit)
+  d$resid <- resid(fit)
+  d$std_resid <- as.numeric(scale(resid(fit) * sqrt(d$pop_num)))
+
+  # Collinearity among predictors after removing county means
+  x <- c("SLEEP", q1_x$M3)
+  within <- d |>
+    group_by(county_id) |>
+    mutate(across(all_of(x), ~ .x - weighted.mean(.x, pop_num))) |>
+    ungroup()
+  R <- cov.wt(within[x], wt = within$pop_num / sum(within$pop_num), cor = TRUE)$cor
+
+  # Curvature in the sleep relationship
+  curved <- update(fit, . ~ . + I(SLEEP^2))
+  V <- vcovCL(curved, cluster = d$county_id, type = "HC1")
+  p_curve <- coeftest(curved, vcov. = V,
+                      df = n_distinct(d$county_id) - 1)["I(SLEEP^2)", 4]
+
+  # Leave one county out
+  loo <- map_dbl(unique(d$county_id), \(id) {
+    5 * coef(q1_fit(filter(d, county_id != id), y, "M3"))[["SLEEP"]]
+  })
+
+  geo <- tract_poly |> inner_join(d, by = "tract_id")
+  nb <- nb2listw(poly2nb(geo, queen = TRUE), style = "W", zero.policy = TRUE)
+  mi <- moran.test(geo$resid, nb, zero.policy = TRUE)
+
+  list(
+    points = d |> transmute(outcome = y, fitted, resid, std_resid),
+    stats = tibble(
+      Outcome = unname(name_map[y]),
+      `Largest VIF` = max(diag(solve(R))),
+      `Curvature p` = format.pval(p_curve, digits = 2, eps = 0.001),
+      `Leave-county-out min` = min(loo),
+      `Leave-county-out max` = max(loo),
+      `Fitted outside 0-100` = if (y == "prev_idx") NA_integer_ else
+        sum(d$fitted < 0 | d$fitted > 100),
+      `Moran's I` = unname(mi$estimate[1]),
+      `Moran p` = format.pval(mi$p.value, digits = 2, eps = 0.001))
+  )
+})
+
+q1_points <- map(q1_diag, "points") |> list_rbind() |>
+  mutate(label = factor(name_map[outcome], levels = name_map[q1_outcomes]))
+q1_stats <- map(q1_diag, "stats") |> list_rbind()
+write_csv(q1_stats, "tables/q1_diagnostics.csv")
+```
+
+```{r}
+#| label: tbl-q1-diagnostics
+#| tbl-cap: "Diagnostics for the main model (M3)."
+knitr::kable(q1_stats, digits = 3)
+```
 
 
 ```{r}
-#| label: sleep-spatial-diagnostic
-m3_x <- model_defs$covars[[3]]
-spatial_df <- q1_sample |> filter(if_all(all_of(c("prev_idx", "SLEEP", m3_x)), ~ !is.na(.x)))
-core_lm <- lm(reformulate(c("SLEEP", m3_x, "factor(county_id)"), response = "prev_idx"),
-              data = spatial_df, weights = pop_num)
-spatial_df$resid <- resid(core_lm)
-spatial_sf <- inner_join(tract_poly, spatial_df, by = "tract_id")
-w_list <- nb2listw(poly2nb(spatial_sf, queen = TRUE), style = "W", zero.policy = TRUE)
-moran_res <- moran.test(spatial_sf$resid, w_list, zero.policy = TRUE)
-moran_tbl <- tibble(morans_I = moran_res$estimate[["Moran I statistic"]], p_value = moran_res$p.value)
-print(moran_tbl)
-write_csv(moran_tbl, "tables/q1_moran_residuals.csv")
+#| label: fig-q1-residuals
+#| fig-cap: "Residuals versus fitted values for the main model."
+ggplot(q1_points, aes(fitted, resid)) +
+  geom_point(alpha = 0.15, size = 0.6) +
+  geom_hline(yintercept = 0, linetype = 2) +
+  geom_smooth(method = "loess", formula = y ~ x, se = FALSE, color = "#B22222") +
+  facet_wrap(~ label, scales = "free", ncol = 2) +
+  labs(x = "Fitted value", y = "Residual")
 ```
 
-<!-- TODO: Add residual-versus-fitted and Q-Q plots, influence diagnostics and collinearity checks. Moran’s I only assesses spatial dependence. -->
+```{r}
+#| label: fig-q1-qq
+#| fig-cap: "Normal Q-Q plots of weighted, standardized residuals."
+ggplot(q1_points, aes(sample = std_resid)) +
+  geom_qq(alpha = 0.3, size = 0.6) +
+  geom_qq_line(color = "#B22222") +
+  facet_wrap(~ label, ncol = 2) +
+  labs(x = "Theoretical quantile", y = "Residual quantile")
+```
 
 ## Weighted Sensitivity Analysis
 
-<!-- IMPROVEMENT NOTES | PARTIAL
-Keep population-weighted, unweighted and smallest-decile exclusion analyses. Add outcome-specific approximate inverse-variance weighted models using valid CI weights; compare on the same eligible sample and report exclusions and extreme weights. Show one table/plot of sleep estimates and CIs across approaches. Adult-population weighting and precision weighting answer different questions; neither is an exact survey weight.
--->
+We refit the main model without weights, without the smallest tenth of tracts by population, and with approximate inverse-variance weights derived from the PLACES confidence intervals. The last approach gives more weight to more precise estimates and is not applied to the preventive-use index, which has no published interval.
 
-<!-- Compare unweighted regression with relevant population-weighted and approximate inverse-variance weighted regression where feasible. Explain the different targets of weighting and whether the estimated association remains robust. -->
+```{r}
+#| label: q1-sensitivity
+#| include: false
+q1_se <- cdc_tbl |>
+  filter(datavaluetypeid == val_kind) |>
+  transmute(tract_id = str_pad(as.character(locationid), 11, "left", "0"),
+            outcome = toupper(measureid),
+            se = (as.numeric(high_confidence_limit) -
+                    as.numeric(low_confidence_limit)) / (2 * 1.96)) |>
+  filter(is.finite(se), se > 0)
 
-<!-- Implemented above in sleep-model-weighted-sensitivity: q1_out contains three weighting/sample specifications. TODO: Present comparisons and discuss limitations; no inverse-variance weighting is implemented. -->
+small_cut <- quantile(tract_grid$pop_num, 0.10)
+
+q1_sens <- map(q1_outcomes, \(y) {
+  d <- q1_data(y)
+  big <- filter(d, pop_num >= small_cut)
+  out <- bind_rows(
+    q1_row(d, y, "M3") |> mutate(approach = "Population"),
+    q1_row(d, y, "M3", rep(1, nrow(d))) |> mutate(approach = "Unweighted"),
+    q1_row(big, y, "M3") |> mutate(approach = "Drop smallest 10%")
+  )
+  if (y != "prev_idx") {
+    p <- inner_join(d, filter(q1_se, outcome == y) |> select(tract_id, se),
+                    by = "tract_id")
+    out <- bind_rows(out, q1_row(p, y, "M3", 1 / p$se^2) |>
+                       mutate(approach = "Inverse variance"))
+  }
+  out
+}) |>
+  list_rbind() |>
+  mutate(label = factor(name_map[outcome], levels = name_map[q1_outcomes]))
+
+write_csv(q1_sens, "tables/q1_sensitivity.csv")
+```
+
+```{r}
+#| label: tbl-q1-sensitivity
+#| tbl-cap: "Sensitivity of the main model: change per 5-point increase in insufficient sleep."
+q1_sens |>
+  transmute(Outcome = label, Approach = approach, Tracts = n,
+            Change = estimate, `95% CI low` = low, `95% CI high` = high) |>
+  knitr::kable(digits = 3)
+```
 
 ## RQ1 Findings
 
-<!-- IMPROVEMENT NOTES | WRITING REQUIRED
-State direction, effect size, uncertainty, whether adjustment attenuates the association, whether results agree across services/weights, and whether spatial dependence changes interpretation. Do not claim short sleep causes lower preventive care.
--->
+Associations between poor sleep and use of different preventative services were examined. Controlling for both no health insurance and variation between counties, a 5 percentage point rise in poor sleep was associated with reduced dental attendance by 6.48 points (95% CI: 5.68, 7.27; Holm adjusted p<0.001) and reduced colorectal screening by 1.83 points (95% CI: 0.74, 2.91; Holm adjusted p=0.005).
 
-<!-- Answer the research question directly, explaining the direction, magnitude, uncertainty, and robustness of the sleep association and how it changes after adjustment. -->
+For remaining services, associations were less strong. Cholesterol screening was 1.39 points (95% CI: 0.15, 2.63) lower – but again, this was not statistically significant (Holm adjusted p=0.084) after correction for multiple tests. Neither did we find a clear association between poor sleep and check-ups (0.64 points; 95% CI: -0.82, 2.10) or mammograms (-0.35 points; 95% CI:-1.17, 0.46). Preventative service use index was also reduced (-0.23 standardised units; 95% CI:-0.51, 0.04) – though zero lay within its confidence interval.
+
+As noted above, the associations for dental, colorectal and cholesterol services were consistently in the same direction and for all services, confidence intervals did not include zero. Further, estimates for these services remained negative when analysing data without any one county. For check-up service however, associations reversed when analysing data without individual counties. Similar variability was seen for the preventative service use index which only produced a confidence interval just excluding zero for the un-weighted analysis.
+
+Interpretation of findings should be approached with care. While collinearity was modest (maximum VIF ~2.0), none of the predicted service use percentages were outside the 0-100% range. However, all response variables demonstrated non-linear relationships – meaning that linear associations should be interpreted as representing general trends (rather than implying uniform effects for all levels of poor sleep). As noted earlier, residuals were also spatially grouped (Moran's I 0.25-0.43; all p<0.001). Whilst county-specific adjustments and robust standard errors can help to account for such grouping, they may not completely do so. Associations presented here are at area-level and do not establish that poor sleep leads to reduced use of preventative services.
 
 # Research Question 2: Explaining and Predicting Adverse Health Outcomes
 
