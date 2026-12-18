@@ -1,6 +1,6 @@
 # Investigating Health Disparities Across Pennsylvania
 
-STAT 380 — Final Project
+STAT 380 Final Project
 
 ## Project Overview
 
