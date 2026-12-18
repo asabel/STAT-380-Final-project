@@ -78,7 +78,7 @@ name_map <- c(setNames(metric_meta$label, metric_meta$measureid), prev_idx = "Pr
 
 # Introduction and Research Questions
 
-Healthcare usage widely varies across Pennsylvania counties whether it is the outcomes themselves, preventive healthcare utilization or accessibility. It is essential to understand the barriers and healthcare risks some communities may experience, which can be navigated from the geographic disparities. The data that this report uses is the CDC Places which examines the health indicators at the census tract level while explaining the geographic disparities at the county level. In order to fully interpret the geographic health trends, our primary objective is the look further into how the health behaviors, preventive healthcare utilization, along with the socioeconomic conditions to determine their associations with the different outcomes. The following report applies an extensive EDA that looks into applying regression modelling techniques along with forecasting techniques in order to identify the essential information that gives us meaningful insights that help explain the disparities among the communities. The findings may help identify which counties need more investigation and help from public health organizations. The data is primarily served as observational, and should be represented as associations among the output rather than be interpreted as causal effects.
+Healthcare usage widely varies across Pennsylvania counties whether it is the outcomes themselves, preventive healthcare utilization or accessibility. It is essential to understand the barriers and healthcare risks some communities may experience, which can be navigated from the geographic disparities. The data that this report uses is the CDC Places which examines the health indicators at the census tract level while explaining the geographic disparities at the county level. In order to fully interpret the geographic health trends, our primary objective is the look further into how the health behaviors, preventive healthcare utilization, along with the healthcare access measures to determine their associations with the different outcomes. The following report applies an extensive EDA that looks into applying regression modelling techniques along with predictive modeling techniques in order to identify the essential information that gives us meaningful insights that help explain the disparities among the communities. The findings may help identify which counties need more investigation and help from public health organizations. The data is primarily served as observational, and should be represented as associations among the output rather than be interpreted as causal effects.
 
 ## Background and Motivation
 
@@ -87,12 +87,6 @@ Health and access to care can differ considerably from one community to another.
 Pennsylvania includes densely populated cities, suburbs, small towns, and rural areas, so statewide averages can hide important local differences. The CDC PLACES program provides small-area estimates that make it possible to examine health indicators across census tracts and summarize patterns by county. These estimates can reveal variation that would be difficult to see using statewide data alone.
 
 This study examines how health behaviors, preventive service use, and healthcare access are associated with health differences across Pennsylvania. Particular attention is given to insufficient sleep, which may be related to both health outcomes and the use of preventive care. By identifying geographic disparities and communities with unusually low service use, the analysis may help public health organizations decide where further investigation or outreach is needed. The findings describe community-level patterns and are not intended to establish causes or evaluate specific programs.
-
-<!-- IMPROVEMENT NOTES | WRITING REQUIRED
-Explain why geographic differences in prevention and health matter. Use census tracts as the analytical unit and counties for summaries. Do not claim individual-level or causal effects.
--->
-
-<!-- Introduce the public health problem, explain why county-level disparities in Pennsylvania matter, and establish the motivation and objectives of the analysis. -->
 
 ## Research Questions
 
@@ -107,23 +101,11 @@ Explain why geographic differences in prevention and health matter. Use census t
 
 # Data Description and Wrangling
 
-<!-- IMPROVEMENT NOTES | MOSTLY IMPLEMENTED
-Retain acquisition and reshaping. Add missingness, geographic and value validation, confidence intervals and a final analysis-ready data summary. Keep one consistent data source and unit throughout.
--->
-
-<!-- Describe the data source, unit of observation, variables, cleaning decisions, and limitations of the measurements. Make the analysis reproducible. -->
-
 ## Data Source and Study Population
 
 This study uses census tract data from the 2024 release of the Centers for Disease Control and Prevention (CDC) PLACES program (dataset ID ai6z-tcin), accessed through data.cdc.gov. PLACES provides model-based small-area estimates derived from the Behavioral Risk Factor Surveillance System (BRFSS), combined with Census population and American Community Survey data. Most measures in this release are based on 2022 BRFSS data, while high blood pressure, high cholesterol, and cholesterol screening are based on 2021 data.
 
 The study area is Pennsylvania, and the primary unit of analysis is the census tract. Tracts without a positive population value are excluded. We use crude prevalence estimates, which reflect the burden in each tract but are not adjusted for differences in age structure. Tract estimates are linked to 2020 Census cartographic boundaries, and county summaries are calculated as population-weighted averages of tract values. These summaries are approximations rather than official CDC county estimates. Because the data are modeled, area-level, and cross-sectional, the results cannot support individual-level or causal conclusions.
-
-<!-- IMPROVEMENT NOTES | MINOR CORRECTION
-Use CDC PLACES Census Tract Data, 2024 release (ai6z-tcin), not 2025. Source: https://data.cdc.gov/d/ai6z-tcin . Underlying BRFSS years are 2021 and 2022. Report actual tract count, county count, coverage, release, survey years and data retrieval date. Explain model-based crude prevalence; no observed mortality counts. Check cache completeness for all requested measures, not just 20 distinct measures; save a fixed raw snapshot for reproducibility.
--->
-
-<!-- Describe the CDC PLACES 2024 release, filter to Pennsylvania, identify census tracts as the primary observations, verify county coverage, identify the underlying survey years and eligible populations, and define the geographic scope. -->
 
 ```{r}
 #| label: download-and-audit
@@ -202,25 +184,12 @@ Variables were selected to represent health outcomes, health behaviors, preventi
 
 Preventive service measures include routine checkups, dental visits, cholesterol screening, mammography, and colorectal cancer screening. Eligible age and sex groups differ across services, so differences between their rates should be interpreted cautiously. Healthcare access is measured by the percentage of adults aged 18 to 64 without health insurance. Food insecurity, housing insecurity, and transportation barriers were considered but were not available for Pennsylvania in the extracted data. The analysis also lacks direct measures of income, education, and employment, so socioeconomic differences may confound the observed associations.
 
-<!-- IMPROVEMENT NOTES | PARTIAL
-Keep metric_meta. Add a readable table of selected measures, response/predictor roles, units, eligible populations, survey years, missingness and availability. Check that DEPRESSION, DIABETES and the RQ2 predictor groups exist and have enough nonmissing values. Do not describe poverty or unemployment as measured unless verified; use available food/housing insecurity or transportation barriers as social-needs proxies. Distinguish OBESITY (health outcome in dictionary) from behaviors.
--->
-
-<!-- Provide a variable summary table grouped by health outcomes, health behaviors, preventive care, healthcare access, and socioeconomic conditions. Confirm actual availability and missingness before selecting predictors. -->
-
-<!-- The indicator dictionary is defined in the hidden indicator-dictionary chunk. Confirm actual availability before describing measures. -->
-
 ## Data Cleaning and Transformation
 
 The data were restricted to Pennsylvania records reporting crude prevalence for the selected measures. Tract and county identifiers were standardized as 11-digit and 5-digit FIPS codes, and prevalence and population values were converted to numeric form. After checking that each tract had no more than one record per measure, we reshaped the data from long format, with one row per tract and measure, to wide format, with one row per tract and a separate column for each indicator.
 
 Each tract was assigned its adult population, with total population used when the adult count was unavailable. Tracts without a positive population value were removed. Missing health estimates were not imputed, and the regression and correlation analyses use the observations available for the variables involved. We also created a preventive-use index by standardizing each available preventive service measure and averaging the resulting scores. The index was calculated only for tracts with values for all included services, and higher scores indicate greater overall preventive service use.
 
-<!-- IMPROVEMENT NOTES | MOSTLY IMPLEMENTED; ADD CHECKS
-Keep pivot_tracts(), geographic joins and audit_log. Validate unique tract IDs, PA FIPS, county-to-tract FIPS consistency, 0–100 prevalence, positive finite population and 67-county coverage; report unmatched shapes and missing values by indicator. Check duplicate keys and measure years; retain source footnotes. Preserve lower/upper CI fields from cdc_tbl before or alongside pivoting; calculate CI width, approximate SE = width/(2*1.96) and outcome-specific inverse-variance weights only for valid intervals. Distinguish adult population from all-age fallback and flag inconsistent population values. Do not drop all incomplete tracts globally. Export cleaned data and variable availability. Treat prev_idx as optional secondary analysis, with complete-case rules and scaling documented.
--->
-
-<!-- Check duplicates, missing values, variable types and units. The existing code selects crude prevalence and extracts population information. TODO: verify eligibility-specific denominators and extract confidence intervals if available; use age-adjusted estimates only where supported. Document any exclusions. -->
 
 ```{r}
 #| label: wrangle-census-tracts
@@ -305,39 +274,7 @@ Population weights are used in county summaries and the primary regression model
 
 # Exploratory Data Analysis
 
-<!-- IMPROVEMENT NOTES | PARTIAL; EXPAND
-Use a focused set of distributions, maps, correlations and precision plots that lead into the three questions. Keep exploratory and confirmatory interpretations separate.
--->
-
-<!-- Explore distributions, geographic variation, relationships between variables, and estimate reliability. Connect each finding to the subsequent research questions. -->
-
-## Distribution of Health Indicators
-
-<!-- IMPROVEMENT NOTES | ADD CODE
-Create a summary table (n, missing, mean, SD, median, IQR, min, max) for SLEEP, ACCESS2, CHECKUP, DENTAL, DEPRESSION, DIABETES and selected predictors. Add faceted histograms or boxplots; compare skew, variability and unusual tracts. Report whether summaries are tract-weighted or population-weighted.
--->
-
-<!-- Use descriptive statistics, histograms, and boxplots to examine selected indicators, variability, skewness, and potential outliers. -->
-
-<!-- TODO: Add overall summary statistics and distribution plots for sleep, depression, diabetes and insurance. Existing preventive-service distributions are under RQ3. -->
-
-## Geographic Patterns Across Pennsylvania
-
-<!-- IMPROVEMENT NOTES | ADD CODE
-Use tract_poly and county_poly already loaded. Map SLEEP, CHECKUP or DENTAL, ACCESS2, DEPRESSION and DIABETES in a compact faceted figure. Show missing tracts distinctly and verify join coverage. County summaries from weighted tracts are approximations, not official county estimates. Do not infer urban/rural status without a verified classification.
--->
-
-<!-- Use county choropleth maps or county-level plots to visualize insufficient sleep, depression, diabetes, insurance coverage, and selected preventive services. Discuss notable geographic patterns without implying causation. -->
-
-<!-- TODO: Add maps of individual indicators. Existing tract service map is in RQ3; optional composite county map is in supplementary results. -->
-
 ## Relationships Between Health Indicators
-
-<!-- IMPROVEMENT NOTES | PARTIAL
-Keep sleep correlation matrix, quartiles and faceted scatterplots. Add a heatmap covering selected outcomes, behavior, prevention and access/social-needs predictors; add focused plots of SLEEP versus depression, inactivity versus diabetes, and insurance versus checkups. Include sample sizes for pairwise correlations; compare Pearson or Spearman where warranted. Label the current scatterplot as unweighted; use it to motivate adjustment rather than claim significance.
--->
-
-<!-- Use a correlation heatmap and targeted scatterplots to investigate associations between behaviors, preventive care, access, socioeconomic conditions, and outcomes. Identify potential confounders and correlated predictors. -->
 
 ```{r}
 #| label: prepare-sleep-eda
@@ -385,21 +322,7 @@ fig_q1_scatter <- q1_sample |>
 print(fig_q1_scatter)
 ```
 
-## Population Size and Reliability of Estimates
-
-<!-- IMPROVEMENT NOTES | ADD CODE
-After retaining confidence intervals, plot log population versus CI width for several selected measures, and summarize width by population quartile. Compare coverage and precision, not just point estimates. Explain that larger populations do not guarantee higher precision.
--->
-
-<!-- Plot population size against confidence interval width for selected outcomes. Assess whether estimates for smaller counties are less precise and motivate weighted sensitivity analyses. -->
-
-## Summary of Exploratory Findings
-
-<!-- IMPROVEMENT NOTES | WRITING REQUIRED
-Summarize 3–4 actual findings that motivate predictors, geographic grouping, weighting and diagnostic checks. Discuss unexpected patterns rather than repeat every figure.
--->
-
-<!-- Summarize the most meaningful patterns and explain how they inform predictor selection, model specifications, and subsequent analyses. -->
+EDA revealed several relationships between sleep and preventative healthcare across Pennsylvania. Insufficient sleep was strongly negatively correlated with dental visits, colorectal screening, and cholesterol screening. On the other hand, its correlation with routine checkups was minimal. Insufficient sleep was also positively correlated with the percentage of uninsured adults. These patterns suggest that communities with higher rates of insufficient sleep tend to use several preventative services less and have higher unisured prevalence.
 
 # Research Question 1: Insufficient Sleep and Preventive Healthcare
 
@@ -635,15 +558,13 @@ Interpretation of findings should be approached with care. While collinearity wa
 
 ## Health Outcomes and Predictor Groups
 
-To investigate the factors associated with adverse health outcomes across Pennsylvania, we selected depression and diabetes prevalence as separate response variables. Both outcomes are measured as the estimated percentage of adults within each census tract experiencing the respective condition. Analyzing these outcomes separately allows us to investigate whether different categories of health-related characteristics are informative for predicting mental and physical health outcomes.
+To explore factors associated with adverse health outcomes across Pennsylvania, we selected depression and diabetes prevalence as response variables. Both outcomes are measured as the estimated percentage of adults within each census tract experiencing the condition. Analyzing these outcomes separately allows us to investigate whether different categories of health-related characteristics are helpful for predicting mental and physical health outcomes.
 
 Predictors were organized into three categories. The first category, health behaviors, includes insufficient sleep, current smoking, physical inactivity, and binge drinking. These indicators represent behavioral characteristics that may be associated with variation in health outcomes across geographic areas.
 
 The second category, preventive healthcare utilization, includes routine medical checkups, dental visits, and cholesterol screening. These measures reflect the prevalence of preventive healthcare practices within communities.
 
 The third category, health insurance coverage, is represented by the percentage of adults aged 18–64 without health insurance. Although the original analysis plan considered additional measures of food insecurity, housing insecurity, and transportation barriers, these indicators were unavailable in the dataset. Consequently, the insurance measure represents only one dimension of healthcare access.
-
-All variables are census-tract-level prevalence estimates obtained from CDC PLACES. Because the data are observational and geographically aggregated, relationships between predictors and outcomes are interpreted as statistical associations rather than causal effects.
 
 ```{r}
 #| label: rq2-predictor-selection
@@ -778,7 +699,7 @@ We developed multiple linear regression models to evaluate the predictive contri
 
 For each outcome, five model specifications were considered. The baseline model predicts the mean prevalence observed in the training data. Three separate regression models incorporate predictors from only one category: health behaviors, preventive healthcare utilization, or health insurance coverage. The combined model incorporates predictors from all three categories.
 
-Multiple linear regression was selected because the response variables are continuous prevalence estimates and the method provides interpretable coefficients. Each coefficient represents the expected change in outcome prevalence, measured in percentage points, associated with a one-percentage-point increase in the corresponding predictor, holding the other predictors in the model constant.
+Multiple linear regression was selected because the response variables are continuous estimates and the method provides interpretable coefficients. Each coefficient represents the expected change in outcome prevalence, measured in percentage points, associated with a one-percentage-point increase in the corresponding predictor, holding the other predictors in the model constant.
 
 Although prevalence percentages are bounded between zero and 100, linear regression provides an interpretable starting point for prediction. Model diagnostics were used to examine potential violations of its assumptions and identify predictions outside the valid prevalence range.
 
@@ -838,15 +759,9 @@ knitr::kable(
 
 ## Cross-Validation and Model Evaluation
 
-Predictive performance was evaluated using five-fold cross-validation grouped by county. Pennsylvania counties were randomly assigned to five folds, with all census tracts belonging to the same county assigned to the same fold. During each iteration, models were trained using four folds and evaluated on the remaining fold.
+Predictive performance was evaluated using five-fold cross-validation grouped by county. Pennsylvania counties were randomly assigned to five folds. During each iteration, models were trained using four folds and evaluated on the remaining fold.
 
-This approach reduces geographic information leakage by preventing census tracts from the same county from appearing in both training and testing datasets. As a result, the evaluation assesses each model's ability to predict health outcomes in previously unseen counties.
-
-All models were evaluated using identical folds. The baseline model predicted the mean outcome prevalence from the training observations, ensuring that no information from the held-out counties was used when generating predictions.
-
-Predictive performance was measured using root mean squared error (RMSE) and mean absolute error (MAE). Both metrics are expressed in percentage points of prevalence, with lower values indicating more accurate predictions. RMSE places greater emphasis on large prediction errors, while MAE represents the average absolute difference between observed and predicted prevalence.
-
-The primary evaluation treats each census tract equally. Consequently, the results measure prediction accuracy across census tracts rather than across individual residents. Population-weighted sensitivity analyses are considered separately.
+All models were evaluated using identical folds. The baseline model predicted the mean outcome prevalence from the training observations, ensuring that no information from the held-out counties was used when generating predictions.Predictive performance was measured using root mean squared error (RMSE) and mean absolute error (MAE). 
 
 ```{r}
 #| label: rq2-create-folds
@@ -1090,7 +1005,7 @@ rq2_performance |>
   )
 ```
 
-The combined regression models achieved the lowest RMSE among the five initial specifications for both outcomes. For depression, the combined model achieved an RMSE of 1.335 percentage points, representing a 42.79% reduction relative to the baseline. Among the individual predictor groups, behavioral indicators performed best, with an RMSE of 1.654 percentage points. For diabetes, the combined model achieved an RMSE of 0.824 percentage points, representing a 74.65% reduction relative to the baseline. The preventive healthcare model performed nearly as well, with an RMSE of 0.828 percentage points. These results suggest that behavioral indicators are particularly informative for depression, while preventive healthcare indicators provide substantial predictive information for diabetes.
+The combined regression models achieved the lowest RMSE among the five for both outcomes. For depression, the combined model achieved an RMSE of 1.335 percentage points, representing a 42.79% reduction relative to the baseline. Among the individual predictor groups, behavioral indicators performed best, with an RMSE of 1.654 percentage points. For diabetes, the combined model achieved an RMSE of 0.824 percentage points, representing a 74.65% reduction relative to the baseline. The preventive healthcare model performed nearly as well, with an RMSE of 0.828 percentage points. These results suggest that behavioral indicators are particularly informative for depression, while preventive healthcare indicators provide substantial predictive information for diabetes.
 
 ```{r}
 #| label: fig-rq2-observed-predicted
@@ -1130,13 +1045,11 @@ rq2_predictions |>
 
 ## Predictor and Predictor-Group Contributions
 
-To evaluate the contributions of individual predictors, we examined regression coefficients from the combined linear regression models after standardizing the predictor variables. Standardization allows coefficient magnitudes to be compared on a common predictor scale. Because the response variables remain in their original units, the coefficients represent the expected change in outcome prevalence, measured in percentage points, associated with a one-standard-deviation increase in each predictor, holding the other predictors constant.
+To evaluate the contributions of individual predictors, we examined regression coefficients from the combined linear regression models after standardizing the predictor variables. Standardization allows coefficient magnitudes to be compared on a common scale. Since the response variables remain in their original units, the coefficients represent the expected change in outcome prevalence, measured in percentage points, associated with a one-standard-deviation increase in each predictor, holding the other predictors constant.
 
 We also conducted a predictor-group removal analysis to evaluate the additional predictive information provided by each category. Starting with the combined model, we removed one predictor group at a time and repeated the five-fold county-grouped cross-validation procedure using the same county assignments.
 
 Predictive contributions were measured as the difference between the reduced model's RMSE and the combined model's RMSE. Positive differences indicate that removing the predictor group increases prediction error, suggesting that the group provides additional predictive information beyond the remaining predictors. Negative differences indicate that removing the group improves predictive accuracy.
-
-Because the predictor categories may contain correlated information, these contributions should not be interpreted as independent or causal effects. Instead, they describe how much additional predictive information each group provides within the specified regression framework.
 
 ```{r}
 #| label: rq2-standardized-coefficients
@@ -1294,7 +1207,7 @@ knitr::kable(
 )
 ```
 
-The predictor-group removal analysis further clarified the relative importance of the three categories. For depression, removing behavioral predictors increased RMSE by 0.385 percentage points, compared with an increase of 0.278 percentage points when preventive healthcare predictors were removed. This indicates that behavioral indicators provided the greatest additional predictive information for depression within the combined model. Removing the insurance measure slightly improved performance, reducing RMSE by 0.003 percentage points. For diabetes, removing preventive healthcare predictors increased RMSE by 0.595 percentage points, substantially more than removing either other category. In contrast, removing behavioral predictors decreased RMSE by 0.048 percentage points. These results suggest that preventive healthcare indicators were particularly informative for diabetes, while including additional behavioral variables did not improve its out-of-sample predictive performance.
+The predictor-group removal analysis further clarified the importance of the three categories. For depression, removing behavioral predictors increased RMSE by 0.385 percentage points, compared with an increase of 0.278 percentage points when preventive healthcare predictors were removed. This indicates that behavioral indicators provided the greatest additional predictive information for depression within the combined model. Removing the insurance measure slightly improved performance, reducing RMSE by 0.003 percentage points. For diabetes, removing preventive healthcare predictors increased RMSE by 0.595 percentage points, substantially more than removing either other category. In contrast, removing behavioral predictors decreased RMSE by 0.048 percentage points. These results suggest that preventive healthcare indicators were particularly informative for diabetes, while including additional behavioral variables did not improve its out-of-sample predictive performance.
 
 ```{r}
 #| label: fig-rq2-group-contributions
@@ -1346,7 +1259,7 @@ We assessed the combined regression models using residual diagnostics, multicoll
 
 Multicollinearity among predictors was assessed using variance inflation factors (VIFs). High VIF values indicate substantial overlap among predictors, which may make individual coefficient estimates unstable even when overall predictive performance remains strong.
 
-Because depression and diabetes prevalence are bounded between zero and 100 percent, we also examined whether the regression models generated predictions outside the valid prevalence range.
+Since depression and diabetes prevalence are bounded between zero and 100 percent, we also examined whether the regression models generated predictions outside the valid prevalence range.
 
 Finally, we conducted a population-weighted sensitivity analysis. The primary models treat each census tract equally, whereas population-weighted models give greater influence to tracts with larger populations. Comparing these approaches allows us to evaluate whether predictive performance is sensitive to differences in census-tract population size.
 
@@ -1648,7 +1561,7 @@ top_groups <- group_contributions |>
   ungroup()
 ```
 
-The results indicate that health behaviors and preventive healthcare utilization provide substantial predictive information about depression and diabetes prevalence across Pennsylvania census tracts, although their relative importance differs between outcomes.
+The results indicate that health behaviors and preventive healthcare utilization provide substantial predictive information about depression and diabetes prevalence across Pennsylvania census tracts, although their importance differs between outcomes.
 
 For depression, the combined regression model achieved a cross-validated RMSE of 1.335 percentage points, representing a 42.79% improvement over the baseline. Behavioral indicators were the strongest individual predictor group, and removing them from the combined model increased RMSE by 0.385 percentage points. Excluding health insurance coverage slightly improved predictive performance, suggesting that this measure contributed little additional information after accounting for the other predictors.
 
@@ -2016,7 +1929,7 @@ Our goals for what our project didn't achieve is comparing the specific health d
 
 # Conclusion
 
-RQ1: We had adjusted for insurance coverage and the differences among counties, which it had indicated that a 5% increase in insufficient sleep led to a 6.48% decrease in dental visits along with a 1.83% decrease in the colorectal screening. Though multiple testing procedures, both variables remain statistically significant.
+RQ1: We had adjusted for insurance coverage and the differences among counties, which it had indicated that a 5% increase in insufficient sleep was associated with a  6.48% decrease in dental visits along with a 1.83% decrease in the colorectal screening. Though multiple testing procedures, both variables remain statistically significant.
 
 RQ2: We were able to find health behaviors being the most informative in terms of predicting depression, along with preventive healthcare indicators being the most informative in terms of diabetes. While performing cross-validation, the RMSE values provided had achieved a value of 1.335 and 0.776 in terms of percentage. This performance had outperformed the baseline by a substantial margin.
 
