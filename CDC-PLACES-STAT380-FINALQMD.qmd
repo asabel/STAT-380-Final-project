@@ -659,61 +659,1029 @@ Interpretation of findings should be approached with care. While collinearity wa
 
 # Research Question 2: Explaining and Predicting Adverse Health Outcomes
 
-<!-- IMPROVEMENT NOTES | CRITICAL; NEW CODE REQUIRED
-Replace original primary county ranking with separate depression and diabetes models. Use tract-level predictions with counties held out. Retain outcome-specific summaries for RQ3. This section is not implemented in the current script.
--->
-
-<!-- TODO: Develop competing models for depression and diabetes prevalence. Choose and justify a tract-level or county-level prediction target. No such models are currently implemented. -->
-
 ## Health Outcomes and Predictor Groups
 
-<!-- IMPROVEMENT NOTES | ADD CODE
-Responses: DEPRESSION, DIABETES. Behavioral group: SLEEP, CSMOKING, LPA, BINGE if available. Prevention: CHECKUP, DENTAL and other justified measures. Access/social needs: ACCESS2, available FOODINSECU, HOUSINSECU, LACKTRPT. Avoid target-derived scores, outcome proxies with circular definitions, and county IDs as predictors when predicting new counties. Report missingness and complete-case or training-fold imputation strategy.
--->
+To investigate the factors associated with adverse health outcomes across Pennsylvania, we selected depression and diabetes prevalence as separate response variables. Both outcomes are measured as the estimated percentage of adults within each census tract experiencing the respective condition. Analyzing these outcomes separately allows us to investigate whether different categories of health-related characteristics are informative for predicting mental and physical health outcomes.
 
-<!-- Define depression and diabetes prevalence as separate responses. Select a parsimonious set of available behavioral, preventive care, healthcare-access, and socioeconomic predictors. Justify inclusion and avoid leakage or outcome-derived predictors. -->
+Predictors were organized into three categories. The first category, health behaviors, includes insufficient sleep, current smoking, physical inactivity, and binge drinking. These indicators represent behavioral characteristics that may be associated with variation in health outcomes across geographic areas.
 
-<!-- TODO: Existing script does not fit health-outcome models. Do not treat composite county rankings as prediction. Choose tract-level models with county-grouped validation, or use a separately constructed county-level dataset. -->
+The second category, preventive healthcare utilization, includes routine medical checkups, dental visits, and cholesterol screening. These measures reflect the prevalence of preventive healthcare practices within communities.
+
+The third category, health insurance coverage, is represented by the percentage of adults aged 18–64 without health insurance. Although the original analysis plan considered additional measures of food insecurity, housing insecurity, and transportation barriers, these indicators were unavailable in the dataset. Consequently, the insurance measure represents only one dimension of healthcare access.
+
+All variables are census-tract-level prevalence estimates obtained from CDC PLACES. Because the data are observational and geographically aggregated, relationships between predictors and outcomes are interpreted as statistical associations rather than causal effects.
+
+```{r}
+#| label: rq2-predictor-selection
+
+# Define response variables
+rq2_outcomes <- c("DEPRESSION", "DIABETES")
+
+# Define predictor groups
+behavior_vars <- c(
+  "SLEEP",
+  "CSMOKING",
+  "LPA",
+  "BINGE"
+)
+
+prevention_vars <- c(
+  "CHECKUP",
+  "DENTAL",
+  "CHOLSCREEN"
+)
+
+access_vars <- c(
+  "ACCESS2"
+)
+
+# Confirm all required variables exist
+required_vars <- c(
+  rq2_outcomes,
+  behavior_vars,
+  prevention_vars,
+  access_vars,
+  "tract_id",
+  "county_id",
+  "pop_num"
+)
+
+missing_vars <- setdiff(
+  required_vars,
+  names(tract_grid)
+)
+
+if (length(missing_vars) > 0) {
+  stop(
+    "Missing required variables: ",
+    paste(missing_vars, collapse = ", ")
+  )
+}
+
+# Combine predictors
+all_predictors <- c(
+  behavior_vars,
+  prevention_vars,
+  access_vars
+)
+
+# Create predictor description table
+rq2_variable_table <- tibble(
+  Variable = all_predictors,
+  Group = c(
+    rep("Health behaviors", length(behavior_vars)),
+    rep("Preventive healthcare", length(prevention_vars)),
+    rep("Health insurance", length(access_vars))
+  )
+)
+
+knitr::kable(
+  rq2_variable_table,
+  caption = "Predictor variables used in Research Question 2"
+)
+```
+```{r}
+#| label: rq2-data-preparation
+
+# Select analysis variables
+rq2_data <- tract_grid |>
+  select(
+    tract_id,
+    county_id,
+    pop_num,
+    all_of(rq2_outcomes),
+    all_of(all_predictors)
+  )
+
+# Missingness summary
+rq2_missing <- rq2_data |>
+  summarise(
+    across(
+      all_of(c(rq2_outcomes, all_predictors)),
+      ~ sum(is.na(.x))
+    )
+  ) |>
+  pivot_longer(
+    everything(),
+    names_to = "Variable",
+    values_to = "Missing"
+  ) |>
+  mutate(
+    Percent_Missing = round(
+      100 * Missing / nrow(rq2_data),
+      2
+    )
+  )
+
+# Restrict to complete observations
+rq2_complete <- rq2_data |>
+  drop_na(
+    all_of(c(rq2_outcomes, all_predictors))
+  ) |>
+  filter(
+    !is.na(pop_num),
+    pop_num > 0
+  )
+
+# Sample characteristics
+rq2_sample_summary <- tibble(
+  Total_Tracts = nrow(rq2_data),
+  Complete_Tracts = nrow(rq2_complete),
+  Counties = n_distinct(rq2_complete$county_id),
+  Retention_Percent = round(
+    100 * nrow(rq2_complete) / nrow(rq2_data),
+    2
+  )
+)
+```
+
+The final analysis included 3,408 census tracts across all 67 Pennsylvania counties. No observations were missing for either response variable or any of the eight predictors, allowing all models to be evaluated using the same complete sample.
 
 ## Model Development
 
-<!-- IMPROVEMENT NOTES | ADD CODE
-For each response fit training mean baseline, behaviors only, prevention only, access/social needs only, combined parsimonious linear model. Optional ridge if justified; not required. Use common assessment observations across models; handle scaling and any imputation inside training folds. No held-out county fixed effects. Interpret bounded predictions and consider alternative response link only if diagnostics warrant it.
--->
+We developed multiple linear regression models to evaluate the predictive contributions of health behaviors, preventive healthcare utilization, and health insurance coverage to depression and diabetes prevalence.
 
-<!-- Compare a training-mean baseline, behavior-only model, prevention-only model, access/socioeconomic model, and a combined model. Consider ridge regression as an optional extension if justified by multicollinearity or predictive performance. -->
+For each outcome, five model specifications were considered. The baseline model predicts the mean prevalence observed in the training data. Three separate regression models incorporate predictors from only one category: health behaviors, preventive healthcare utilization, or health insurance coverage. The combined model incorporates predictors from all three categories.
+
+Multiple linear regression was selected because the response variables are continuous prevalence estimates and the method provides interpretable coefficients. Each coefficient represents the expected change in outcome prevalence, measured in percentage points, associated with a one-percentage-point increase in the corresponding predictor, holding the other predictors in the model constant.
+
+Although prevalence percentages are bounded between zero and 100, linear regression provides an interpretable starting point for prediction. Model diagnostics were used to examine potential violations of its assumptions and identify predictions outside the valid prevalence range.
+
+The same observations and validation partitions were used across all model specifications to ensure that differences in predictive performance reflected model characteristics rather than differences in the evaluation sample.
+
+```{r}
+#| label: rq2-model-specifications
+
+# Define model predictor sets
+rq2_models <- list(
+  Baseline = character(0),
+
+  Behavioral = behavior_vars,
+
+  Preventive = prevention_vars,
+
+  Insurance = access_vars,
+
+  Combined = all_predictors
+)
+
+# Function for creating regression formulas
+make_rq2_formula <- function(outcome, predictors) {
+
+  if (length(predictors) == 0) {
+    return(
+      reformulate("1", response = outcome)
+    )
+  }
+
+  reformulate(
+    predictors,
+    response = outcome
+  )
+}
+
+# Display model specifications
+rq2_model_table <- tibble(
+  Model = names(rq2_models),
+  Predictors = sapply(
+    rq2_models,
+    function(x) {
+      if (length(x) == 0) {
+        "Training mean"
+      } else {
+        paste(x, collapse = ", ")
+      }
+    }
+  )
+)
+
+knitr::kable(
+  rq2_model_table,
+  caption = "RQ2 model specifications"
+)
+```
+
 
 ## Cross-Validation and Model Evaluation
 
-<!-- IMPROVEMENT NOTES | ADD CODE
-Assign whole counties to five folds with a fixed seed; optionally repeat. Use identical folds for all candidates and training-fold mean baseline. Predict assessment tracts only, save predictions, report RMSE/MAE in percentage points and optionally out-of-fold R2 relative to baseline; give tract-equal and/or population-weighted evaluation explicitly. Tune ridge only in inner training resampling. Show a model comparison table and observed vs predicted plot by outcome. Distinguish generalization to held-out counties from temporal forecasting.
--->
+Predictive performance was evaluated using five-fold cross-validation grouped by county. Pennsylvania counties were randomly assigned to five folds, with all census tracts belonging to the same county assigned to the same fold. During each iteration, models were trained using four folds and evaluated on the remaining fold.
 
-<!-- For tract-level predictions, group folds by county if predicting new counties; for county-level models, consider repeated five-fold or spatially grouped validation. Use identical splits for competing models. Perform preprocessing and any tuning within training folds; use nested resampling if tuning ridge. Compare out-of-fold RMSE and MAE against the training-mean baseline. -->
+This approach reduces geographic information leakage by preventing census tracts from the same county from appearing in both training and testing datasets. As a result, the evaluation assesses each model's ability to predict health outcomes in previously unseen counties.
+
+All models were evaluated using identical folds. The baseline model predicted the mean outcome prevalence from the training observations, ensuring that no information from the held-out counties was used when generating predictions.
+
+Predictive performance was measured using root mean squared error (RMSE) and mean absolute error (MAE). Both metrics are expressed in percentage points of prevalence, with lower values indicating more accurate predictions. RMSE places greater emphasis on large prediction errors, while MAE represents the average absolute difference between observed and predicted prevalence.
+
+The primary evaluation treats each census tract equally. Consequently, the results measure prediction accuracy across census tracts rather than across individual residents. Population-weighted sensitivity analyses are considered separately.
+
+```{r}
+#| label: rq2-create-folds
+
+set.seed(380)
+
+counties <- unique(rq2_complete$county_id)
+
+county_folds <- tibble(
+  county_id = sample(counties)
+) |>
+  mutate(
+    fold = rep(1:5, length.out = n())
+  )
+
+rq2_cv_data <- rq2_complete |>
+  left_join(
+    county_folds,
+    by = "county_id"
+  )
+
+fold_summary <- rq2_cv_data |>
+  group_by(fold) |>
+  summarise(
+    Tracts = n(),
+    Counties = n_distinct(county_id),
+    .groups = "drop"
+  )
+
+# Verify that each county belongs to only one fold
+stopifnot(
+  all(
+    rq2_cv_data |>
+      group_by(county_id) |>
+      summarise(n_folds = n_distinct(fold)) |>
+      pull(n_folds) == 1
+  )
+)
+```
+```{r}
+#| label: rq2-cv-function
+
+run_rq2_cv <- function(
+    data,
+    outcome_name,
+    model_name,
+    predictors,
+    weighted = FALSE
+) {
+
+  results <- list()
+
+  for (k in 1:5) {
+
+    train <- data |>
+      dplyr::filter(fold != k)
+
+    test <- data |>
+      dplyr::filter(fold == k)
+
+    if (model_name == "Baseline") {
+
+      if (weighted) {
+
+        baseline_mean <- weighted.mean(
+          train[[outcome_name]],
+          train$pop_num
+        )
+
+      } else {
+
+        baseline_mean <- mean(
+          train[[outcome_name]]
+        )
+      }
+
+      predictions <- rep(
+        baseline_mean,
+        nrow(test)
+      )
+
+    } else {
+
+      model_formula <- make_rq2_formula(
+        outcome_name,
+        predictors
+      )
+
+      if (weighted) {
+
+        fitted_model <- lm(
+          formula = model_formula,
+          data = train,
+          weights = pop_num
+        )
+
+      } else {
+
+        fitted_model <- lm(
+          formula = model_formula,
+          data = train
+        )
+      }
+
+      predictions <- predict(
+        fitted_model,
+        newdata = test
+      )
+    }
+
+    results[[k]] <- tibble(
+      tract_id = test$tract_id,
+      county_id = test$county_id,
+      fold = k,
+      outcome = outcome_name,
+      model = model_name,
+      observed = test[[outcome_name]],
+      predicted = as.numeric(predictions),
+      pop_num = test$pop_num
+    )
+  }
+
+  dplyr::bind_rows(results)
+}
+```
+
+```{r}
+#| label: rq2-run-cv
+
+rq2_predictions_list <- list()
+
+for (current_outcome in rq2_outcomes) {
+
+  for (current_model in names(rq2_models)) {
+
+    result_name <- paste(
+      current_outcome,
+      current_model,
+      sep = "_"
+    )
+
+    rq2_predictions_list[[result_name]] <- run_rq2_cv(
+      data = rq2_cv_data,
+      outcome_name = current_outcome,
+      model_name = current_model,
+      predictors = rq2_models[[current_model]]
+    )
+  }
+}
+
+rq2_predictions <- dplyr::bind_rows(
+  rq2_predictions_list
+)
+
+# Verify expected number of predictions
+stopifnot(
+  nrow(rq2_predictions) ==
+    nrow(rq2_complete) *
+    length(rq2_outcomes) *
+    length(rq2_models)
+)
+```
+
+```{r}
+#| label: rq2-performance
+
+rq2_performance <- rq2_predictions |>
+  group_by(outcome, model) |>
+  summarise(
+    RMSE = sqrt(
+      mean((observed - predicted)^2)
+    ),
+    MAE = mean(
+      abs(observed - predicted)
+    ),
+    .groups = "drop"
+  ) |>
+  arrange(outcome, RMSE)
+
+knitr::kable(
+  rq2_performance,
+  digits = 3,
+  caption = "Five-fold county-grouped cross-validation performance"
+)
+
+# Baseline RMSE
+rq2_baseline <- rq2_performance |>
+  filter(model == "Baseline") |>
+  select(
+    outcome,
+    Baseline_RMSE = RMSE
+  )
+
+# Calculate improvement over baseline
+rq2_improvement <- rq2_performance |>
+  left_join(
+    rq2_baseline,
+    by = "outcome"
+  ) |>
+  mutate(
+    RMSE_Improvement_Percent = round(
+      100 * (Baseline_RMSE - RMSE) / Baseline_RMSE,
+      2
+    )
+  )
+```
+
+```{r}
+#| label: fig-rq2-performance
+#| include: false
+#| fig-cap: "Cross-validated RMSE for depression and diabetes prevalence across five regression specifications."
+#| fig-width: 9
+#| fig-height: 5
+
+rq2_performance |>
+  ggplot(
+    aes(
+      x = reorder(model, RMSE),
+      y = RMSE,
+      fill = model
+    )
+  ) +
+  geom_col() +
+  facet_wrap(
+    ~ outcome,
+    scales = "free_y"
+  ) +
+  labs(
+    title = "Predictive Performance by Model",
+    x = "Model",
+    y = "RMSE (percentage points)"
+  ) +
+  theme_minimal() +
+  theme(
+    legend.position = "none",
+    axis.text.x = element_text(
+      angle = 25,
+      hjust = 1
+    )
+  )
+```
+
+The combined regression models achieved the lowest RMSE among the five initial specifications for both outcomes. For depression, the combined model achieved an RMSE of 1.335 percentage points, representing a 42.79% reduction relative to the baseline. Among the individual predictor groups, behavioral indicators performed best, with an RMSE of 1.654 percentage points. For diabetes, the combined model achieved an RMSE of 0.824 percentage points, representing a 74.65% reduction relative to the baseline. The preventive healthcare model performed nearly as well, with an RMSE of 0.828 percentage points. These results suggest that behavioral indicators are particularly informative for depression, while preventive healthcare indicators provide substantial predictive information for diabetes.
+
+```{r}
+#| label: fig-rq2-observed-predicted
+#| fig-cap: "Observed versus out-of-fold predicted depression and diabetes prevalence using the combined regression models. Dashed lines indicate perfect predictions."
+#| fig-width: 9
+#| fig-height: 5
+
+rq2_predictions |>
+  filter(model == "Combined") |>
+  ggplot(
+    aes(
+      x = observed,
+      y = predicted
+    )
+  ) +
+  geom_point(
+    alpha = 0.25,
+    size = 0.8
+  ) +
+  geom_abline(
+    slope = 1,
+    intercept = 0,
+    linetype = "dashed",
+    color = "red"
+  ) +
+  facet_wrap(
+    ~ outcome,
+    scales = "free"
+  ) +
+  labs(
+    title = "Observed vs. Predicted Prevalence",
+    x = "Observed prevalence (%)",
+    y = "Predicted prevalence (%)"
+  ) +
+  theme_minimal()
+```
 
 ## Predictor and Predictor-Group Contributions
 
-<!-- IMPROVEMENT NOTES | ADD CODE
-Use standardized coefficients from selected linear models and a drop-one-group comparison with identical folds. Compute delta RMSE = RMSE without group minus full-model RMSE. Positive values indicate added predictive information; correlated groups need not have unique contributions. Compare depression versus diabetes; avoid causal claims.
--->
+To evaluate the contributions of individual predictors, we examined regression coefficients from the combined linear regression models after standardizing the predictor variables. Standardization allows coefficient magnitudes to be compared on a common predictor scale. Because the response variables remain in their original units, the coefficients represent the expected change in outcome prevalence, measured in percentage points, associated with a one-standard-deviation increase in each predictor, holding the other predictors constant.
 
-<!-- Examine interpretable regression coefficients and changes in cross-validated error when predictor groups are added or removed. Compare findings across depression and diabetes without interpreting predictive importance as causal influence. -->
+We also conducted a predictor-group removal analysis to evaluate the additional predictive information provided by each category. Starting with the combined model, we removed one predictor group at a time and repeated the five-fold county-grouped cross-validation procedure using the same county assignments.
+
+Predictive contributions were measured as the difference between the reduced model's RMSE and the combined model's RMSE. Positive differences indicate that removing the predictor group increases prediction error, suggesting that the group provides additional predictive information beyond the remaining predictors. Negative differences indicate that removing the group improves predictive accuracy.
+
+Because the predictor categories may contain correlated information, these contributions should not be interpreted as independent or causal effects. Instead, they describe how much additional predictive information each group provides within the specified regression framework.
+
+```{r}
+#| label: rq2-standardized-coefficients
+
+get_standardized_coefficients <- function(outcome_name) {
+
+  standardized_data <- rq2_complete |>
+    mutate(
+      across(
+        all_of(all_predictors),
+        ~ as.numeric(scale(.x))
+      )
+    )
+
+  model_formula <- make_rq2_formula(
+    outcome_name,
+    all_predictors
+  )
+
+  fitted_model <- lm(
+    formula = model_formula,
+    data = standardized_data
+  )
+
+  broom::tidy(fitted_model) |>
+    filter(term != "(Intercept)") |>
+    mutate(
+      outcome = outcome_name
+    )
+}
+
+rq2_coefficients <- purrr::map_dfr(
+  rq2_outcomes,
+  get_standardized_coefficients
+)
+```
+
+The regression coefficients revealed substantial differences in the conditional associations of individual predictors with depression and diabetes prevalence. For depression, current smoking and dental visits had relatively large positive coefficients, while cholesterol screening had a large negative coefficient. For diabetes, dental visits had the largest negative coefficient, while cholesterol screening and routine checkups had positive coefficients. Several associations had unexpected directions, including negative coefficients for insufficient sleep in the depression model and current smoking in the diabetes model. These findings should be interpreted cautiously because the predictors are correlated and the coefficients represent conditional associations rather than causal effects.
+
+```{r}
+#| label: fig-rq2-coefficients
+#| fig-cap: "Regression coefficients from the combined models after standardizing predictor variables."
+#| fig-width: 9
+#| fig-height: 6
+
+rq2_coefficients |>
+  ggplot(
+    aes(
+      x = reorder(term, estimate),
+      y = estimate,
+      fill = estimate > 0
+    )
+  ) +
+  geom_col() +
+  coord_flip() +
+  facet_wrap(
+    ~ outcome,
+    scales = "free_y"
+  ) +
+  labs(
+    title = "Standardized Predictor Associations",
+    x = "Predictor",
+    y = "Coefficient (percentage points)"
+  ) +
+  theme_minimal() +
+  theme(
+    legend.position = "none"
+  )
+```
+
+```{r}
+#| label: rq2-group-removal
+
+# Define models that exclude one predictor group
+reduced_models <- list(
+
+  Without_Behaviors = c(
+    prevention_vars,
+    access_vars
+  ),
+
+  Without_Prevention = c(
+    behavior_vars,
+    access_vars
+  ),
+
+  Without_Insurance = c(
+    behavior_vars,
+    prevention_vars
+  )
+)
+
+# Run cross-validation for reduced models
+reduced_predictions_list <- list()
+
+for (current_outcome in rq2_outcomes) {
+
+  for (current_model in names(reduced_models)) {
+
+    result_name <- paste(
+      current_outcome,
+      current_model,
+      sep = "_"
+    )
+
+    reduced_predictions_list[[result_name]] <- run_rq2_cv(
+      data = rq2_cv_data,
+      outcome_name = current_outcome,
+      model_name = current_model,
+      predictors = reduced_models[[current_model]]
+    )
+  }
+}
+
+reduced_predictions <- dplyr::bind_rows(
+  reduced_predictions_list
+)
+
+# Calculate reduced-model performance
+reduced_performance <- reduced_predictions |>
+  group_by(outcome, model) |>
+  summarise(
+    RMSE = sqrt(
+      mean((observed - predicted)^2)
+    ),
+    MAE = mean(
+      abs(observed - predicted)
+    ),
+    .groups = "drop"
+  )
+
+# Get combined-model performance
+combined_performance <- rq2_performance |>
+  filter(model == "Combined") |>
+  select(
+    outcome,
+    Full_RMSE = RMSE
+  )
+
+# Calculate change in RMSE when each group is removed
+group_contributions <- reduced_performance |>
+  left_join(
+    combined_performance,
+    by = "outcome"
+  ) |>
+  mutate(
+    Delta_RMSE = RMSE - Full_RMSE
+  ) |>
+  arrange(outcome, desc(Delta_RMSE))
+
+knitr::kable(
+  group_contributions,
+  digits = 3,
+  caption = "Change in prediction error after removing predictor groups"
+)
+```
+
+The predictor-group removal analysis further clarified the relative importance of the three categories. For depression, removing behavioral predictors increased RMSE by 0.385 percentage points, compared with an increase of 0.278 percentage points when preventive healthcare predictors were removed. This indicates that behavioral indicators provided the greatest additional predictive information for depression within the combined model. Removing the insurance measure slightly improved performance, reducing RMSE by 0.003 percentage points. For diabetes, removing preventive healthcare predictors increased RMSE by 0.595 percentage points, substantially more than removing either other category. In contrast, removing behavioral predictors decreased RMSE by 0.048 percentage points. These results suggest that preventive healthcare indicators were particularly informative for diabetes, while including additional behavioral variables did not improve its out-of-sample predictive performance.
+
+```{r}
+#| label: fig-rq2-group-contributions
+#| include: false
+#| fig-cap: "Change in cross-validated RMSE after removing each predictor group from the combined regression model."
+#| fig-width: 9
+#| fig-height: 5
+
+group_contributions |>
+  mutate(
+    Removed_Group = case_when(
+      model == "Without_Behaviors" ~ "Health behaviors",
+      model == "Without_Prevention" ~ "Preventive healthcare",
+      model == "Without_Insurance" ~ "Health insurance"
+    )
+  ) |>
+  ggplot(
+    aes(
+      x = Removed_Group,
+      y = Delta_RMSE,
+      fill = outcome
+    )
+  ) +
+  geom_col(
+    position = "dodge"
+  ) +
+  geom_hline(
+    yintercept = 0,
+    linetype = "dashed"
+  ) +
+  labs(
+    title = "Additional Predictive Value of Predictor Groups",
+    x = "Removed predictor group",
+    y = "Change in RMSE (percentage points)",
+    fill = "Outcome"
+  ) +
+  theme_minimal() +
+  theme(
+    axis.text.x = element_text(
+      angle = 20,
+      hjust = 1
+    )
+  )
+```
 
 ## Model Diagnostics and Sensitivity Analysis
 
-<!-- IMPROVEMENT NOTES | ADD CODE
-Refit selected descriptive models to full analysis sample for diagnostic plots; examine residuals, VIF, out-of-range predictions and spatial dependence. Compare population/precision weighting and influential-county sensitivity if feasible. Do not attempt age-adjusted tract analysis with this source. Report variation across folds or repetitions, not overly precise independent-fold confidence intervals.
--->
+We assessed the combined regression models using residual diagnostics, multicollinearity measures, and sensitivity analyses. Residual-versus-fitted plots were examined for evidence of nonlinearity and heteroscedasticity, while normal Q-Q plots were used to evaluate departures from normally distributed residuals.
 
-<!-- Check assumptions for selected regression models. Compare relevant population or precision weights and sensitivity to influential counties. Age-adjusted tract estimates are not provided in this source. Consider spatially grouped validation if feasible. -->
+Multicollinearity among predictors was assessed using variance inflation factors (VIFs). High VIF values indicate substantial overlap among predictors, which may make individual coefficient estimates unstable even when overall predictive performance remains strong.
+
+Because depression and diabetes prevalence are bounded between zero and 100 percent, we also examined whether the regression models generated predictions outside the valid prevalence range.
+
+Finally, we conducted a population-weighted sensitivity analysis. The primary models treat each census tract equally, whereas population-weighted models give greater influence to tracts with larger populations. Comparing these approaches allows us to evaluate whether predictive performance is sensitive to differences in census-tract population size.
+
+Population weighting was used to examine the influence of census-tract population size on predictive performance. These weights do not directly account for uncertainty in the CDC PLACES prevalence estimates and should not be interpreted as inverse-variance weights.
+
+```{r}
+#| label: rq2-final-models
+
+depression_model <- lm(
+  make_rq2_formula(
+    "DEPRESSION",
+    all_predictors
+  ),
+  data = rq2_complete
+)
+
+diabetes_model <- lm(
+  make_rq2_formula(
+    "DIABETES",
+    all_predictors
+  ),
+  data = rq2_complete
+)
+```
+
+```{r}
+#| label: fig-rq2-residuals
+#| fig-cap: "Residual-versus-fitted plots for the combined depression and diabetes regression models."
+#| fig-width: 9
+#| fig-height: 5
+
+diagnostic_data <- bind_rows(
+
+  broom::augment(depression_model) |>
+    mutate(outcome = "Depression"),
+
+  broom::augment(diabetes_model) |>
+    mutate(outcome = "Diabetes")
+)
+
+diagnostic_data |>
+  ggplot(
+    aes(
+      x = .fitted,
+      y = .resid
+    )
+  ) +
+  geom_point(
+    alpha = 0.25
+  ) +
+  geom_smooth(
+    method = "loess",
+    se = FALSE,
+    color = "red"
+  ) +
+  geom_hline(
+    yintercept = 0,
+    linetype = "dashed"
+  ) +
+  facet_wrap(
+    ~ outcome,
+    scales = "free"
+  ) +
+  labs(
+    title = "Residuals vs. Fitted Values",
+    x = "Fitted prevalence (%)",
+    y = "Residual (percentage points)"
+  ) +
+  theme_minimal()
+```
+
+```{r}
+#| label: fig-rq2-qq
+#| include: false
+#| fig-cap: "Normal Q-Q plots of residuals from the combined regression models."
+#| fig-width: 9
+#| fig-height: 5
+
+diagnostic_data |>
+  ggplot(
+    aes(sample = .resid)
+  ) +
+  stat_qq(
+    alpha = 0.3
+  ) +
+  stat_qq_line(
+    color = "red"
+  ) +
+  facet_wrap(
+    ~ outcome,
+    scales = "free"
+  ) +
+  labs(
+    title = "Residual Normality Diagnostics"
+  ) +
+  theme_minimal()
+```
+
+```{r}
+#| label: rq2-vif
+
+calculate_vif <- function(data, predictors) {
+
+  purrr::map_dfr(
+    predictors,
+    function(variable) {
+
+      other_vars <- setdiff(
+        predictors,
+        variable
+      )
+
+      auxiliary_model <- lm(
+        make_rq2_formula(
+          variable,
+          other_vars
+        ),
+        data = data
+      )
+
+      r_squared <- summary(
+        auxiliary_model
+      )$r.squared
+
+      tibble(
+        Predictor = variable,
+        VIF = 1 / (1 - r_squared)
+      )
+    }
+  )
+}
+
+rq2_vif <- calculate_vif(
+  rq2_complete,
+  all_predictors
+)
+
+knitr::kable(
+  rq2_vif |>
+    arrange(desc(VIF)),
+  digits = 2,
+  caption = "Variance inflation factors for RQ2 predictors"
+)
+```
+
+Variance inflation factors revealed substantial multicollinearity among several predictors. Physical inactivity had the highest VIF (47.20), followed by dental visits (28.36) and current smoking (15.80). These values indicate considerable overlap in the information provided by the predictors, potentially increasing the instability of individual regression coefficients. Consequently, coefficient magnitudes and directions should be interpreted cautiously. However, multicollinearity does not necessarily prevent a regression model from producing accurate predictions, making the county-grouped cross-validation results particularly important for evaluating model performance.
+
+```{r}
+#| label: rq2-prediction-boundaries
+
+prediction_boundaries <- rq2_predictions |>
+  group_by(outcome, model) |>
+  summarise(
+    Below_Zero = sum(predicted < 0),
+    Above_100 = sum(predicted > 100),
+    Total_Invalid = Below_Zero + Above_100,
+    .groups = "drop"
+  )
+```
+
+The prediction-boundary analysis identified a small number of invalid diabetes prevalence predictions. The behavioral model generated one negative prediction, while the combined and preventive healthcare models each generated four. No depression models produced predictions outside the valid range, and no predictions exceeded 100%. Although these violations affected relatively few observations, they demonstrate a limitation of ordinary linear regression when modeling bounded prevalence outcomes.
+
+```{r}
+#| label: rq2-weighted-sensitivity
+
+# Run population-weighted regression models
+weighted_predictions_list <- list()
+
+for (current_outcome in rq2_outcomes) {
+
+  for (current_model in names(rq2_models)) {
+
+    result_name <- paste(
+      current_outcome,
+      current_model,
+      sep = "_"
+    )
+
+    weighted_predictions_list[[result_name]] <- run_rq2_cv(
+      data = rq2_cv_data,
+      outcome_name = current_outcome,
+      model_name = current_model,
+      predictors = rq2_models[[current_model]],
+      weighted = TRUE
+    )
+  }
+}
+
+weighted_predictions <- dplyr::bind_rows(
+  weighted_predictions_list
+)
+
+# Evaluate weighted regression models
+weighted_performance <- weighted_predictions |>
+  group_by(outcome, model) |>
+  summarise(
+    Weighted_RMSE = sqrt(
+      weighted.mean(
+        (observed - predicted)^2,
+        pop_num
+      )
+    ),
+    Weighted_MAE = weighted.mean(
+      abs(observed - predicted),
+      pop_num
+    ),
+    .groups = "drop"
+  )
+
+# Evaluate original models using the same weighted metrics
+unweighted_population_performance <- rq2_predictions |>
+  group_by(outcome, model) |>
+  summarise(
+    Weighted_RMSE = sqrt(
+      weighted.mean(
+        (observed - predicted)^2,
+        pop_num
+      )
+    ),
+    Weighted_MAE = weighted.mean(
+      abs(observed - predicted),
+      pop_num
+    ),
+    .groups = "drop"
+  )
+
+# Compare unweighted and weighted regression
+sensitivity_comparison <- bind_rows(
+
+  unweighted_population_performance |>
+    mutate(
+      Specification = "Unweighted regression"
+    ),
+
+  weighted_performance |>
+    mutate(
+      Specification = "Population-weighted regression"
+    )
+) |>
+  arrange(outcome, model, Specification)
+
+knitr::kable(
+  sensitivity_comparison,
+  digits = 3,
+  caption = "Population-weighted sensitivity analysis"
+)
+```
+
+The population-weighted sensitivity analysis produced mixed results. For depression, weighting the combined regression by census-tract population slightly improved population-weighted RMSE from 1.310 to 1.300 percentage points. For diabetes, however, population weighting increased the combined model's weighted RMSE from 0.799 to 0.846 percentage points, indicating somewhat worse predictive performance. The population-weighted preventive healthcare model achieved an RMSE of 0.824 percentage points. Overall, the sensitivity analysis suggests that population weighting does not consistently improve predictive accuracy. Nevertheless, the general importance of behavioral indicators for depression and preventive healthcare indicators for diabetes remained apparent.
 
 ## RQ2 Findings
 
-<!-- IMPROVEMENT NOTES | WRITING REQUIRED AFTER MODELING
-Identify best out-of-fold models, improvement over baseline, group contributions, outcome differences and uncertainty. If combined models fail to improve prediction, report that rather than assuming complexity helps. Explain PLACES shared inputs may inflate associations.
--->
+```{r}
+#| label: rq2-results-summary
 
-<!-- Identify which models and predictor groups are most informative, whether additional complexity improves prediction, and whether the findings differ by health outcome. Report predictive limitations and uncertainty. -->
+# Combine original and reduced model performance
+all_rq2_performance <- bind_rows(
+  rq2_performance,
+  reduced_performance
+)
+
+# Identify baseline RMSE
+baseline_results <- rq2_performance |>
+  filter(model == "Baseline") |>
+  select(
+    outcome,
+    Baseline_RMSE = RMSE
+  )
+
+# Identify best-performing model for each outcome
+best_models <- all_rq2_performance |>
+  group_by(outcome) |>
+  slice_min(
+    RMSE,
+    n = 1,
+    with_ties = FALSE
+  ) |>
+  ungroup() |>
+  left_join(
+    baseline_results,
+    by = "outcome"
+  ) |>
+  mutate(
+    Improvement_Percent = round(
+      100 * (Baseline_RMSE - RMSE) /
+        Baseline_RMSE,
+      2
+    )
+  )
+
+# Identify most informative predictor group
+top_groups <- group_contributions |>
+  group_by(outcome) |>
+  slice_max(
+    Delta_RMSE,
+    n = 1,
+    with_ties = FALSE
+  ) |>
+  ungroup()
+```
+
+The results indicate that health behaviors and preventive healthcare utilization provide substantial predictive information about depression and diabetes prevalence across Pennsylvania census tracts, although their relative importance differs between outcomes.
+
+For depression, the combined regression model achieved a cross-validated RMSE of 1.335 percentage points, representing a 42.79% improvement over the baseline. Behavioral indicators were the strongest individual predictor group, and removing them from the combined model increased RMSE by 0.385 percentage points. Excluding health insurance coverage slightly improved predictive performance, suggesting that this measure contributed little additional information after accounting for the other predictors.
+
+For diabetes, preventive healthcare indicators were particularly informative, achieving an RMSE of 0.828 percentage points when modeled independently. Although the combined model achieved an RMSE of 0.824, removing behavioral predictors improved performance further to 0.776 percentage points. This represents a 76.12% reduction in RMSE relative to the baseline. Removing preventive healthcare predictors produced the largest deterioration in predictive accuracy, confirming their substantial contribution within the combined model.
+
+Several limitations qualify these findings. Substantial multicollinearity complicates the interpretation of individual regression coefficients, and some diabetes predictions fell outside the valid prevalence range. Population-weighted sensitivity analyses also produced mixed results. Furthermore, CDC PLACES estimates are model-based and geographically aggregated, meaning that observed associations may reflect shared demographic characteristics or estimation procedures rather than individual-level relationships.
+
+Overall, the results suggest that different categories of health-related indicators are informative for different outcomes. Behavioral indicators were most informative for depression, while preventive healthcare indicators were most informative for diabetes. These findings demonstrate the value of outcome-specific predictive modeling but do not establish causal relationships.
 
 # Research Question 3: Geographic Disparities in Preventive Healthcare
 
