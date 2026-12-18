@@ -1,7 +1,7 @@
 ---
 title: "Investigating Health Disparities Across Pennsylvania"
 subtitle: "Health Behaviors, Preventive Healthcare, and Healthcare Accessibility"
-author: "Group Members"
+author: "Soren Epple | Alexander Sabel | Ethan Vogelman"
 format:
   html:
     toc: true
@@ -14,11 +14,6 @@ execute:
   warning: false
   message: false
 ---
-
-
-<!-- SETUP | KEEP / VERIFY
-Keep existing seed and libraries. Document R/package versions; verify API and shapefile downloads, and cache a fixed raw snapshot. Add package dependencies only as used. During development show warnings to catch problems; suppress them in final report only after checking. This annotated file is a development plan, not a completed analysis.
--->
 
 ```{r}
 #| label: setup
@@ -41,7 +36,6 @@ quint_cut <- 0.5
 
 theme_set(theme_minimal(base_size = 12))
 ```
-
 
 ```{r}
 #| label: indicator-dictionary
@@ -82,7 +76,6 @@ metric_meta <- tribble(
 name_map <- c(setNames(metric_meta$label, metric_meta$measureid), prev_idx = "Preventive-use index (mean z)")
 ```
 
-
 # Introduction and Research Questions
 
 Healthcare usage widely varies across Pennsylvania counties whether it is the outcomes themselves, preventive healthcare utilization or accessibility. It is essential to understand the barriers and healthcare risks some communities may experience, which can be navigated from the geographic disparities. The data that this report uses is the CDC Places which examines the health indicators at the census tract level while explaining the geographic disparities at the county level. In order to fully interpret the geographic health trends, our primary objective is the look further into how the health behaviors, preventive healthcare utilization, along with the socioeconomic conditions to determine their associations with the different outcomes. The following report applies an extensive EDA that looks into applying regression modelling techniques along with forecasting techniques in order to identify the essential information that gives us meaningful insights that help explain the disparities among the communities. The findings may help identify which counties need more investigation and help from public health organizations. The data is primarily served as observational, and should be represented as associations among the output rather than be interpreted as causal effects.
@@ -95,23 +88,22 @@ Pennsylvania includes densely populated cities, suburbs, small towns, and rural 
 
 This study examines how health behaviors, preventive service use, and healthcare access are associated with health differences across Pennsylvania. Particular attention is given to insufficient sleep, which may be related to both health outcomes and the use of preventive care. By identifying geographic disparities and communities with unusually low service use, the analysis may help public health organizations decide where further investigation or outreach is needed. The findings describe community-level patterns and are not intended to establish causes or evaluate specific programs.
 
-```{=html}
 <!-- IMPROVEMENT NOTES | WRITING REQUIRED
 Explain why geographic differences in prevention and health matter. Use census tracts as the analytical unit and counties for summaries. Do not claim individual-level or causal effects.
 -->
-```
 
 <!-- Introduce the public health problem, explain why county-level disparities in Pennsylvania matter, and establish the motivation and objectives of the analysis. -->
-```
 
 ## Research Questions
 
 1. To what extent is insufficient sleep associated with preventive healthcare utilization after accounting for healthcare access and socioeconomic conditions?
-- Allows us to see if a relationship still exists after adjusting for these factors.
+   - Allows us to see if a relationship still exists after adjusting for these factors.
+
 2. Which health behaviors, preventive healthcare practices, and healthcare-access factors are most informative for explaining and predicting adverse health outcomes across Pennsylvania census tracts?
-- Evaluates the predictive performance on various predictors and helps point out which of those are the most informative.
+   - Evaluates the predictive performance on various predictors and helps point out which of those are the most informative.
+
 3. Which preventive healthcare services exhibit the greatest geographic disparities, and which counties have particularly low utilization relative to their measured characteristics?
-- Allows us to point out the communities where further investigation may be needed in regards of lack of healthcare disparities.
+   - Allows us to point out the communities where further investigation may be needed in regards of lack of healthcare disparities.
 
 # Data Description and Wrangling
 
@@ -127,13 +119,11 @@ This study uses census tract data from the 2024 release of the Centers for Disea
 
 The study area is Pennsylvania, and the primary unit of analysis is the census tract. Tracts without a positive population value are excluded. We use crude prevalence estimates, which reflect the burden in each tract but are not adjusted for differences in age structure. Tract estimates are linked to 2020 Census cartographic boundaries, and county summaries are calculated as population-weighted averages of tract values. These summaries are approximations rather than official CDC county estimates. Because the data are modeled, area-level, and cross-sectional, the results cannot support individual-level or causal conclusions.
 
-```{=html}
 <!-- IMPROVEMENT NOTES | MINOR CORRECTION
 Use CDC PLACES Census Tract Data, 2024 release (ai6z-tcin), not 2025. Source: https://data.cdc.gov/d/ai6z-tcin . Underlying BRFSS years are 2021 and 2022. Report actual tract count, county count, coverage, release, survey years and data retrieval date. Explain model-based crude prevalence; no observed mortality counts. Check cache completeness for all requested measures, not just 20 distinct measures; save a fixed raw snapshot for reproducibility.
 -->
 
 <!-- Describe the CDC PLACES 2024 release, filter to Pennsylvania, identify census tracts as the primary observations, verify county coverage, identify the underlying survey years and eligible populations, and define the geographic scope. -->
-
 
 ```{r}
 #| label: download-and-audit
@@ -212,7 +202,6 @@ Variables were selected to represent health outcomes, health behaviors, preventi
 
 Preventive service measures include routine checkups, dental visits, cholesterol screening, mammography, and colorectal cancer screening. Eligible age and sex groups differ across services, so differences between their rates should be interpreted cautiously. Healthcare access is measured by the percentage of adults aged 18 to 64 without health insurance. Food insecurity, housing insecurity, and transportation barriers were considered but were not available for Pennsylvania in the extracted data. The analysis also lacks direct measures of income, education, and employment, so socioeconomic differences may confound the observed associations.
 
-```{=html}
 <!-- IMPROVEMENT NOTES | PARTIAL
 Keep metric_meta. Add a readable table of selected measures, response/predictor roles, units, eligible populations, survey years, missingness and availability. Check that DEPRESSION, DIABETES and the RQ2 predictor groups exist and have enough nonmissing values. Do not describe poverty or unemployment as measured unless verified; use available food/housing insecurity or transportation barriers as social-needs proxies. Distinguish OBESITY (health outcome in dictionary) from behaviors.
 -->
@@ -227,13 +216,11 @@ The data were restricted to Pennsylvania records reporting crude prevalence for 
 
 Each tract was assigned its adult population, with total population used when the adult count was unavailable. Tracts without a positive population value were removed. Missing health estimates were not imputed, and the regression and correlation analyses use the observations available for the variables involved. We also created a preventive-use index by standardizing each available preventive service measure and averaging the resulting scores. The index was calculated only for tracts with values for all included services, and higher scores indicate greater overall preventive service use.
 
-```{=html}
 <!-- IMPROVEMENT NOTES | MOSTLY IMPLEMENTED; ADD CHECKS
 Keep pivot_tracts(), geographic joins and audit_log. Validate unique tract IDs, PA FIPS, county-to-tract FIPS consistency, 0–100 prevalence, positive finite population and 67-county coverage; report unmatched shapes and missing values by indicator. Check duplicate keys and measure years; retain source footnotes. Preserve lower/upper CI fields from cdc_tbl before or alongside pivoting; calculate CI width, approximate SE = width/(2*1.96) and outcome-specific inverse-variance weights only for valid intervals. Distinguish adult population from all-age fallback and flag inconsistent population values. Do not drop all incomplete tracts globally. Export cleaned data and variable availability. Treat prev_idx as optional secondary analysis, with complete-case rules and scaling documented.
 -->
 
 <!-- Check duplicates, missing values, variable types and units. The existing code selects crude prevalence and extracts population information. TODO: verify eligibility-specific denominators and extract confidence intervals if available; use age-adjusted estimates only where supported. Document any exclusions. -->
-
 
 ```{r}
 #| label: wrangle-census-tracts
@@ -316,13 +303,6 @@ PLACES values are model-based estimates of prevalence, or the percentage of an e
 
 Population weights are used in county summaries and the primary regression models so that more populous tracts contribute more to the results. We compare the primary sleep models with unweighted models and with models that exclude the smallest tenth of tracts by population. Adult population is only an approximate weight for measures limited to particular age or sex groups. It also does not directly measure the precision of an estimate. Our analysis treats the prevalence estimates as fixed values and does not incorporate their confidence intervals, so the reported uncertainty may understate the total uncertainty.
 
-```{=html}
-<!-- IMPROVEMENT NOTES | ADD ANALYSIS AND EXPLANATION
-Explain crude prevalence, denominators/eligible groups, estimated prevalence versus incidence or deaths/exposure, and shared model inputs. Adult population is a proxy weight, not a measure-specific survey denominator. CI-derived precision weights are approximate and do not address predictor uncertainty or all dependence. Do not fabricate counts or add Poisson offsets to prevalence. Tract age-adjusted values are not supplied by this source; discuss age confounding.
--->
-
-<!-- Explain model-based prevalence estimates, differences in eligible populations, and the distinction between prevalence and mortality. Describe population weights and approximate inverse-variance weights derived from confidence intervals; do not treat estimated prevalence as observed event counts. -->
-
 # Exploratory Data Analysis
 
 <!-- IMPROVEMENT NOTES | PARTIAL; EXPAND
@@ -359,7 +339,6 @@ Keep sleep correlation matrix, quartiles and faceted scatterplots. Add a heatmap
 
 <!-- Use a correlation heatmap and targeted scatterplots to investigate associations between behaviors, preventive care, access, socioeconomic conditions, and outcomes. Identify potential confounders and correlated predictors. -->
 
-
 ```{r}
 #| label: prepare-sleep-eda
 #| include: false
@@ -368,7 +347,6 @@ q1_sample <- tract_grid |> filter(!is.na(SLEEP))
 sdoh_cols <- intersect(c("FOODINSECU", "HOUSINSECU", "LACKTRPT"), names(tract_grid))
 habit_cols <- intersect(c("CSMOKING", "BINGE", "LPA", "OBESITY"), names(tract_grid))
 ```
-
 
 ```{r}
 #| label: sleep-correlations-quartiles
@@ -389,7 +367,6 @@ q1_q_tbl <- q1_sample |>
 print(q1_q_tbl)
 write_csv(q1_q_tbl, "tables/q1_means_by_sleep_quartile.csv")
 ```
-
 
 ```{r}
 #| label: fig-sleep-prevention-scatter
@@ -435,7 +412,6 @@ The primary predictor is the estimated percentage of adults sleeping less than s
 ## Regression Models
 
 For each outcome, we fit four population-weighted linear regression models: (M1) sleep only, (M2) sleep with county fixed effects, (M3) M2 plus healthcare access, and (M4) M3 plus health behaviors. All four use the same tracts for a given outcome. Standard errors are clustered by county, and Holm's method adjusts the p-values across preventive services within each model.
-
 
 ```{r}
 #| label: q1-models
@@ -485,7 +461,6 @@ write_csv(q1_out, "tables/q1_sleep_models.csv")
 ## Statistical Inference and Model Comparison
 
 @tbl-q1-main reports the change in each outcome associated with a 5 percentage-point increase in insufficient sleep. Changes are in percentage points, except for the preventive-use index, which is in standardized units.
-
 
 ```{r}
 #| label: tbl-q1-main
@@ -576,7 +551,6 @@ write_csv(q1_stats, "tables/q1_diagnostics.csv")
 #| tbl-cap: "Diagnostics for the main model (M3)."
 knitr::kable(q1_stats, digits = 3)
 ```
-
 
 ```{r}
 #| label: fig-q1-residuals
@@ -740,6 +714,7 @@ knitr::kable(
   caption = "Predictor variables used in Research Question 2"
 )
 ```
+
 ```{r}
 #| label: rq2-data-preparation
 
@@ -861,7 +836,6 @@ knitr::kable(
 )
 ```
 
-
 ## Cross-Validation and Model Evaluation
 
 Predictive performance was evaluated using five-fold cross-validation grouped by county. Pennsylvania counties were randomly assigned to five folds, with all census tracts belonging to the same county assigned to the same fold. During each iteration, models were trained using four folds and evaluated on the remaining fold.
@@ -912,6 +886,7 @@ stopifnot(
   )
 )
 ```
+
 ```{r}
 #| label: rq2-cv-function
 
@@ -1855,6 +1830,7 @@ knitr::kable(
 write_csv(disp_summary, "tables/q3_disparity_metrics.csv")
 write_csv(ranking_sensitivity, "tables/q3_rank_sensitivity.csv")
 ```
+
 The results shown allows us to observe that the dental visits provided us the greatest disparity across the state, with an estimated population-weighted P90-P10 gap of 23.2%, while annual checkups provided us with the lowest disparity standing at 5.5%. The weighted and unweighted results showed a similar output indicating that the weighted effect did not lead to a significant verdict in conclusions. Dental visits resulted in the highest country-level range at 17.52% as well as the highest insurance-related gap at 21.63%. Given the bootstrap sensitivity intervals, we are able to support our findings: [18.02,28.15], wider gap than any other services. Given the overall findings, it suggests that among all services, dental care should be the first to go under further investigation in navigating the disparities across communities.
 
 ## Outcome-Specific County Comparisons
@@ -2009,7 +1985,8 @@ knitr::kable(
 write_csv(predictions, "tables/q3_predictions.csv")
 write_csv(county_residuals, "tables/q3_county_residuals.csv")
 ```
-As shown above, we are able to observe that the regression model received an RMSE of 2.29 along with an MAE of 1.69%, which performed considerably greater than the baseline model which produced an RMSE of 2.37, approximately 3.4% better than the baseline. We are able to identify 14 counties that achieved low-observed and lower than predicted utilization rates for routine checkups. Among counties receiving negative residuals, the lowest were Centre Country (-1.88%), Union (-1.70%), and Snyder (-1.30%). There remains 100% coverage within the clean dataset. Considering the overall improvement from the baseline, it suggests that the predictors used provide limited predictive performance. The counties listed above should be further investigated considering we are unable to determine whether the negative residuals are causal. 
+
+As shown above, we are able to observe that the regression model received an RMSE of 2.29 along with an MAE of 1.69%, which performed considerably greater than the baseline model which produced an RMSE of 2.37, approximately 3.4% better than the baseline. We are able to identify 14 counties that achieved low-observed and lower than predicted utilization rates for routine checkups. Among counties receiving negative residuals, the lowest were Centre Country (-1.88%), Union (-1.70%), and Snyder (-1.30%). There remains 100% coverage within the clean dataset. Considering the overall improvement from the baseline, it suggests that the predictors used provide limited predictive performance. The counties listed above should be further investigated considering we are unable to determine whether the negative residuals are causal.
 
 ## RQ3 Findings and Public Health Priorities
 
@@ -2017,43 +1994,37 @@ Among all variables, dental visits displayed the greatest disparity across all m
 
 # Discussion and Limitations
 
-<!-- IMPROVEMENT NOTES | WRITING REQUIRED
-Integrate results across questions: associations with preventive care, prediction of outcomes, and disparities. Distinguish descriptive, inferential and predictive findings.
--->
+For RQ1, insufficient sleep was strongly associated with lower dental visits along with colorectal screening utilization rates after considering for the coverage in insurance and the differences across counties. 
 
-<!-- Integrate the three research questions into one coherent narrative. Distinguish descriptive findings, statistical associations, and predictive performance. -->
+For RQ2, health behaviors provided the greatest insight in terms of predicting depression while preventive healthcare indicators showed the greatest insight in terms of predicting diabetes. 
+
+For RQ3, dental visits showed the greatest disparities across regions while some counties consistently ranked low in terms of utilization rates.
+
+All in all, these findings allow us to establish relationships within health behaviors, healthcare access, and the differences across Pennsylvania. These results may help organizations allocate more help and resources to those consistently ranking low in the indicators.
 
 ## Summary and Practical Implications
 
-<!-- IMPROVEMENT NOTES | WRITING REQUIRED
-Tie specific observed findings to possible outreach or further investigation of barriers. Do not recommend interventions as proven effective based on PLACES cross-sectional estimates.
--->
-
-<!-- Explain how behavioral factors, preventive care, and healthcare access relate to the observed geographic disparities. Discuss potential uses for public health planning and resource allocation. -->
+In regards to associations, insufficient sleep showed association with lower dental visits along with lower colorectal screening utilization rates. In terms of depression, health behaviors showed strongest predictive performance towards depression while preventive healthcare indicators showed the strongest predictive performance towards diabetes. Dental care showed the greatest disparity in terms of regional-based and insurance-based. Forest County may be needed in consideration in terms of further investigation as they consistently rank the lowest across several indicators. Centre, Union, and Snyder also may benefit from being investigated as they exhibit the largest absolute negative residuals in annual checkups. In the end, public health organizations can use these findings to better allocate resources to the listed counties above.
 
 ## Limitations
 
-<!-- IMPROVEMENT NOTES | WRITING REQUIRED
-Discuss model-based estimates and shared inputs, ecological fallacy, age/demographic confounding, cross-sectional years and noncausality, missing social/economic predictors, eligibility-specific denominators, proxy weights, spatial dependence, and imperfect prediction validation. Explain that bootstrap intervals do not fully propagate CDC measurement uncertainty.
--->
-
-<!-- Address model-based estimates, shared estimation inputs, ecological fallacy, cross-sectional design, measurement and eligibility differences, missing predictors, limited independent geographic units, spatial dependence, and limitations of weighting and prediction. Avoid causal claims. -->
+In terms of limitations to our analysis, the dataset itself applies model-based estimates which may contain similarities across its estimation inputs. At the of research, necessary socioeconomic variables were unavailable at the time. It is also important to note that the multicollinearity may affect the regression coefficients. Also, the bootstrap intervals are unable to capture the full uncertainty. The population weights are also an approximation considering the available communities vary across services.
 
 ## Future Research
 
-<!-- IMPROVEMENT NOTES | WRITING REQUIRED
-Defer urban-rural and neighboring-state comparisons unless approved and feasible. Consider individual-level data, verified demographics, official county estimates or spatial methods. Instructor approval is required for new data combination/collection proposals.
--->
-
-<!-- Discuss useful extensions such as urban-rural classifications, neighboring-state comparisons, individual-level data, and spatial modeling. Note that new data collection or dataset combinations may require instructor approval. -->
+Our goals for what our project didn't achieve is comparing the specific health disparities across a more generalized region: urban, suburban, and rural regions. Doing this will provide greater classification that could lead to more informational insights. Next, expanding our analysis in comparing the results to neighboring states is a goal of ours. Implement more quantitative and descriptive variables such as income, employment, age, etc in order to help explain the analysis better may be necessary for future research. In terms of regression modelling, incorporate spatial models to better accommodate the geographic dependence. 
 
 # Conclusion
 
-<!-- IMPROVEMENT NOTES | WRITING REQUIRED
-Answer each question in 1–2 sentences with actual magnitudes or predictive errors and uncertainty; emphasize robust findings and practical limits. Do not introduce new analyses.
--->
+RQ1: We had adjusted for insurance coverage and the differences among counties, which it had indicated that a 5% increase in insufficient sleep led to a 6.48% decrease in dental visits along with a 1.83% decrease in the colorectal screening. Though multiple testing procedures, both variables remain statistically significant.
 
-<!-- Concisely answer each research question, emphasize the strongest supported findings and their robustness, and provide practical recommendations consistent with the evidence. -->
+RQ2: We were able to find health behaviors being the most informative in terms of predicting depression, along with preventive healthcare indicators being the most informative in terms of diabetes. While performing cross-validation, the RMSE values provided had achieved a value of 1.335 and 0.776 in terms of percentage. This performance had outperformed the baseline by a substantial margin.
+
+RQ3: We were able to conclude that dental visits achieved the greatest disparity across communities in terms of percentage at 23.2%, while annual checkups achieved the lowest disparity standing at 5.5%. Forest County consistently ranked near the low end through the health utilization rates, while counties like Centre, Union, and Snyder showed the largest absolute negative residuals in annual checkups.
+
+Through this, public health organizations are able to investigate those communities received low utilization rates and further investigate and potentially allocate more resources towards the specified communities.
+
+The findings through all 3 questions provides meaningful insights in highlighting the geographic differences in terms of healthcare accessibility. These findings are rather observational than causal and should be interpreted cautiously. However, the insight provides relationships that could help drive communities receiving more allocation.
 
 # References
 
@@ -2065,30 +2036,24 @@ Answer each question in 1–2 sentences with actual magnitudes or predictive err
 
 # Appendix: Response to Peer and Instructor Feedback
 
-<!-- IMPROVEMENT NOTES | REQUIRED
-Create a feedback-response table with each substantive comment, what analysis or text addresses it, and the report section/figure. Explicitly address mortality vs prevalence, insurance, sleep correlates, population/precision, age confounding, ranking sensitivity, public health use and optional geographic comparisons. Mark deferred items honestly.
--->
-
-<!-- Document how the final analysis addresses each substantive comment: regression/prediction, insurance and socioeconomic confounding, sleep correlates, population differences, estimate precision, ranking sensitivity, resource allocation, and the distinction between prevalence and mortality exposure. Explain why optional urban-rural or neighboring-state comparisons were included or deferred. -->
+| Feedback | How We Addressed It | Report Section |
+|---|---|---|
+| Mortality and exposure | Distinguished estimated prevalence from mortality and observed death counts. | Data Description |
+| Factors associated with health outcomes | Developed regression models for depression and diabetes. | RQ2 |
+| Additional statistical modeling | Applied multiple regression, diagnostics, and cross-validation. | RQ1 and RQ2 |
+| Socioeconomic confounding | Acknowledged unavailable income, employment, and social-needs variables as limitations. | Limitations |
+| Insurance coverage | Included uninsured prevalence as a predictor and compared insurance quartiles. | RQ1 and RQ3 |
+| Population differences | Compared weighted and unweighted analyses. | RQ1, RQ2, and RQ3 |
+| Demographic differences | Acknowledged potential age confounding. | Limitations |
+| Factors associated with sleep | Examined correlations and regression relationships. | EDA and RQ1 |
+| Reliability of smaller populations | Applied inverse-variance weighting and population sensitivity analysis. | RQ1 |
+| Arbitrary county rankings | Prioritized individual preventive service comparisons. | RQ3 |
+| Alternative disparity metrics | Compared ranges, percentile gaps, IQR, and standard deviations. | RQ3 |
+| Public health priorities | Identified counties with low and lower-than-predicted utilization. | RQ3 |
+| Urban and rural comparisons | Deferred because geographic classifications were unavailable. | Future Research |
+| Neighboring-state comparisons | Deferred to maintain the Pennsylvania focus. | Future Research |
 
 # Appendix: Supplementary Results
-
-<!-- IMPROVEMENT NOTES | KEEP / ORGANIZE
-Move detailed diagnostics, sensitivity plots and extra tables here. Number and cite all figures/tables in the narrative. Keep main rendered report around 10–15 pages, no displayed code. Verify clean-session execution, dependency instructions, cached source data and exported tables.
--->
-
-<!-- Include additional diagnostic plots, sensitivity results, or supporting tables that are useful but not essential to the main narrative. Keep the main report focused and readable. -->
-
-<!-- Submission reminder: Aim for a polished 10–15-page rendered report with numbered, titled, and referenced figures and tables; no displayed code. Submit the QMD, required data/scripts and dependency documentation, and verify that all results regenerate from a clean R session. Unsupervised analysis is optional and is not included in this outline. -->
-
-## Optional Composite County Rankings
-
-<!-- IMPROVEMENT NOTES | OPTIONAL; DEPRIORITIZE
-Original RQ2 code is retained for reference, not the revised RQ2 answer. Consider excluding from final render unless useful. If included, compare equal indicator and equal domain weights or alternative indicator subsets, avoid comparing counties with unequal indicator coverage, and label tract-resampling intervals as sensitivity only. Do not call aggregated crude prevalence an official demographic-adjusted county health score.
--->
-
-<!-- Existing original RQ2. Treat as exploratory sensitivity to tract resampling only, not an official county prevalence estimate or a definitive overall health ranking. Compare alternative indicator/domain weighting before drawing conclusions. -->
-
 
 ```{r}
 #| label: composite-county-ranking
@@ -2149,7 +2114,6 @@ cnty_domain <- cnty_scores |>
 write_csv(cnty_domain, "tables/q2_county_domain_ranks.csv")
 ```
 
-
 ```{r}
 #| label: fig-county-ranking-intervals
 #| fig-cap: "Composite county ranks and tract-resampling intervals."
@@ -2166,7 +2130,6 @@ fig_q2_intervals <- cnty_final |>
   theme(legend.position = "bottom", axis.text.y = element_text(size = 7))
 print(fig_q2_intervals)
 ```
-
 
 ```{r}
 #| label: fig-county-indicator-heatmap
@@ -2186,7 +2149,6 @@ fig_q2_heatmap <- cnty_scores |>
 print(fig_q2_heatmap)
 ```
 
-
 ```{r}
 #| label: fig-composite-county-map
 #| fig-cap: "Exploratory composite county health ranks."
@@ -2199,7 +2161,6 @@ fig_q2_map <- county_poly |>
   theme_void(base_size = 12)
 print(fig_q2_map)
 ```
-
 
 ```{r}
 #| label: session-information
